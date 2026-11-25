@@ -1,0 +1,48 @@
+# VulnWatch — configuration des sources (lue par src/vulnwatch/settings.py).
+# Format TOML : lu par tomllib (bibliothèque standard), aucune dépendance en plus.
+
+[landing]
+# Préfixe de la zone d'atterrissage dans le bucket.
+prefix = "landing"
+# Préfixe des manifestes (un JSON par fichier atterri : URL, sha256, taille, date).
+manifest_prefix = "landing/_manifests"
+
+# ---------------------------------------------------------------------------
+# 1. CVE List V5 (CVEProject/cvelistV5)
+# ---------------------------------------------------------------------------
+[cve]
+releases_api = "https://api.github.com/repos/CVEProject/cvelistV5/releases"
+download_base = "https://github.com/CVEProject/cvelistV5/releases/download"
+# Ne garder que les fiches publiées à partir de cette date (cveMetadata.datePublished ;
+# à défaut dateReserved pour les fiches REJECTED jamais publiées).
+published_since = "2023-01-01"
+# Nombre de fiches par fichier NDJSON.gz atterri (évite des centaines de milliers de petits objets S3).
+records_per_file = 50000
+# Les fichiers delta horaires sont CUMULATIFS depuis minuit UTC (vérifié le 25/11/2026 :
+# le delta de 22h contient toutes les fiches du delta de 19h). Chaque delta atterri devient
+# un lot de corrections ; le MERGE silver ne garde que la version la plus récente (dateUpdated).
+default_delta_count = 3
+
+# ---------------------------------------------------------------------------
+# 2. EPSS (FIRST / Empirical Security)
+# ---------------------------------------------------------------------------
+[epss]
+url_template = "https://epss.empiricalsecurity.com/epss_scores-{date}.csv.gz"
+# Jours « historiques » choisis pour montrer les évolutions de schéma :
+#   2021-06-01 : colonnes cve,epss, sans ligne de commentaire ni percentile
+#   2022-06-01 : apparition de la colonne percentile
+#   2025-03-14 → 2025-03-20 : passage du modèle v2023.03.01 à v2025.03.14 (EPSS v4) le 17/03/2025
+snapshot_dates = [
+  "2021-06-01",
+  "2022-06-01",
+  "2025-03-14", "2025-03-15", "2025-03-16", "2025-03-17",
+  "2025-03-18", "2025-03-19", "2025-03-20",
+]
+# En plus : les N derniers jours disponibles (pour gold_epss_drift).
+recent_days = 30
+
+# ---------------------------------------------------------------------------
+# 3. CISA KEV (Known Exploited Vulnerabilities)
+# ---------------------------------------------------------------------------
+[kev]
+url = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"

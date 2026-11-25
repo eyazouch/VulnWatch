@@ -1,0 +1,61 @@
+# VulnWatch — règles qualité appliquées à l'entrée de la couche silver.
+# Chaque règle est une condition SQL (DuckDB) que la ligne DOIT respecter.
+# Une ligne qui viole une règle part en quarantaine avec le nom de la règle.
+#
+# severity = "block" : si le taux de lignes rejetées dépasse block_threshold_pct,
+#                      le lot entier est refusé (rien n'est écrit en silver).
+# severity = "warn"  : la ligne part en quarantaine, le lot continue.
+#
+# (Utilisé à partir de l'étape silver ; la zone d'atterrissage ne filtre rien.)
+
+[defaults]
+block_threshold_pct = 5.0
+
+[[rule]]
+name = "cve_id_format"
+table = "cve"
+severity = "block"
+check = "regexp_full_match(cve_id, 'CVE-\\d{4}-\\d{4,}')"
+description = "Identifiant CVE au format CVE-AAAA-NNNN(+)"
+
+[[rule]]
+name = "cve_state_known"
+table = "cve"
+severity = "block"
+check = "state IN ('PUBLISHED', 'REJECTED')"
+description = "État de la fiche connu"
+
+[[rule]]
+name = "cve_dates_coherent"
+table = "cve"
+severity = "warn"
+check = "date_published IS NULL OR date_updated IS NULL OR date_updated >= date_published"
+description = "La mise à jour ne précède pas la publication"
+
+[[rule]]
+name = "cvss_score_range"
+table = "cve_cvss"
+severity = "block"
+check = "base_score BETWEEN 0 AND 10"
+description = "Score CVSS entre 0 et 10"
+
+[[rule]]
+name = "epss_probability_range"
+table = "epss_daily"
+severity = "block"
+check = "epss BETWEEN 0 AND 1"
+description = "Probabilité EPSS entre 0 et 1"
+
+[[rule]]
+name = "epss_percentile_range"
+table = "epss_daily"
+severity = "warn"
+check = "percentile IS NULL OR percentile BETWEEN 0 AND 1"
+description = "Percentile EPSS entre 0 et 1 (absent avant 2022)"
+
+[[rule]]
+name = "kev_due_after_added"
+table = "kev"
+severity = "warn"
+check = "due_date IS NULL OR due_date >= date_added"
+description = "L'échéance CISA est postérieure à l'ajout au catalogue"

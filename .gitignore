@@ -1,0 +1,26 @@
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets et configuration locale
+.env
+
+# Données : elles vivent dans SeaweedFS, jamais dans Git
+.cache/
+data/
+*.zip
+*.csv.gz
+*.ndjson.gz
+*.parquet
+
+# Outils
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store

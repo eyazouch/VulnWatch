@@ -1,0 +1,132 @@
+"""Ligne de commande VulnWatch (lancée par `python pipeline.py ...`)."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+import time
+
+from vulnwatch import __version__, versions
+from vulnwatch.settings import get_settings
+
+log = logging.getLogger("vulnwatch")
+
+
+def _setup_logging(level: str) -> None:
+    logging.basicConfig(
+        level=getattr(logging, level, logging.INFO),
+        format="%(asctime)s %(levelname)-7s %(message)s",
+        datefmt="%H:%M:%S",
+    )
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    from vulnwatch.storage import s3_ping
+
+    ok = True
+    print(f"VulnWatch {__version__} — vérification de l'environnement\n")
+    for name, expected, found, good in versions.collect():
+        print(f"  {'OK ' if good else 'KO '} {name:<10} attendu {expected:<10} trouvé {found}")
+        ok &= good
+    s3_ok, msg = s3_ping()
+    print(f"  {'OK ' if s3_ok else 'KO '} {'seaweedfs':<10} {msg}")
+    ok &= s3_ok
+    print("\nTout est prêt." if ok else "\nCorrigez les points KO avant de lancer le pipeline.")
+    return 0 if ok else 1
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    from vulnwatch.landing import cve, epss, kev
+
+    sources = ["kev", "epss", "cve"] if args.source == "all" else [args.source]
+    for src in sources:
+        t0 = time.perf_counter()
+        if src == "kev":
+            kev.run(force=args.force)
+        elif src == "epss":
+            epss.run(recent_days=args.epss_days, dates=args.epss_date or None, force=args.force)
+        elif src == "cve":
+            cve.run(day=args.cve_day, delta_count=args.cve_deltas,
+                    baseline=not args.cve_no_baseline, force=args.force)
+        log.info("[%s] durée %.1f s", src, time.perf_counter() - t0)
+    return 0
+
+
+def cmd_landing_status(args: argparse.Namespace) -> int:
+    from vulnwatch.landing.common import LandingZone
+
+    manifests = LandingZone().list_manifests(args.source)
+    if not manifests:
+        print("Zone d'atterrissage vide.")
+        return 0
+    print(f"{'unité logique':<34} {'fichiers':>8} {'lignes':>10} {'Mo':>8}  atterri le")
+    for m in manifests:
+        rows = sum(o.records or 0 for o in m.objects)
+        size = sum(o.bytes for o in m.objects) / 1e6
+        print(f"{m.logical_key:<34} {len(m.objects):>8} {rows or '-':>10} {size:>8.1f}  {m.landed_at}")
+    print(f"\n{len(manifests)} unité(s) atterrie(s).")
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    """Pipeline complet en une commande. Les couches bronze/silver/gold/meta
+    s'ajouteront ici au fil des étapes du projet."""
+    if cmd_check(args) != 0:
+        return 1
+    args.source = "all"
+    return cmd_ingest(args)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="pipeline.py", description="VulnWatch — CTI Lakehouse")
+    p.add_argument("--version", action="version", version=__version__)
+    p.add_argument("--skip-version-check", action="store_true",
+                   help="ne pas bloquer si les versions diffèrent (déconseillé)")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("check", help="vérifie versions + SeaweedFS").set_defaults(func=cmd_check)
+
+    def add_ingest_options(sp: argparse.ArgumentParser) -> None:
+        sp.add_argument("--force", action="store_true", help="ré-atterrir même si déjà présent")
+        sp.add_argument("--epss-days", type=int, default=None,
+                        help="nombre de jours EPSS récents (défaut : config)")
+        sp.add_argument("--epss-date", action="append", metavar="AAAA-MM-JJ",
+                        help="jour EPSS précis (répétable ; remplace la liste par défaut)")
+        sp.add_argument("--cve-day", default=None, metavar="AAAA-MM-JJ",
+                        help="jour de la base CVE (défaut : le plus récent publié)")
+        sp.add_argument("--cve-deltas", type=int, default=None,
+                        help="nombre de deltas horaires à atterrir (défaut : config)")
+        sp.add_argument("--cve-no-baseline", action="store_true",
+                        help="n'atterrir que les deltas (pas la base complète de ~674 Mo)")
+
+    ing = sub.add_parser("ingest", help="télécharge les sources vers la zone d'atterrissage")
+    ing.add_argument("source", choices=["all", "cve", "epss", "kev"])
+    add_ingest_options(ing)
+    ing.set_defaults(func=cmd_ingest)
+
+    st = sub.add_parser("landing-status", help="inventaire de la zone d'atterrissage")
+    st.add_argument("source", nargs="?", choices=["cve", "epss", "kev"])
+    st.set_defaults(func=cmd_landing_status)
+
+    run = sub.add_parser("run", help="pipeline complet (une seule commande)")
+    add_ingest_options(run)
+    run.set_defaults(func=cmd_run)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    settings = get_settings()
+    _setup_logging(settings.log_level)
+    if args.command != "check" and not args.skip_version_check:
+        try:
+            versions.check(strict=True)
+        except versions.VersionError as exc:
+            log.error("%s", exc)
+            return 2
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
