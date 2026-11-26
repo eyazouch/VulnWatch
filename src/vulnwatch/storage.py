@@ -59,6 +59,9 @@ def duckdb_connect(settings: Settings | None = None):
     s = (settings or get_settings()).s3
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs; INSTALL delta; LOAD delta;")
+    # Toutes les dates du lakehouse sont en UTC ; sans ce réglage DuckDB les affiche
+    # dans le fuseau du PC (constaté : « Africa/Lagos » sur un poste en UTC+1).
+    con.execute("SET TimeZone = 'UTC'")
     con.execute(
         f"""
         CREATE OR REPLACE SECRET vulnwatch_s3 (

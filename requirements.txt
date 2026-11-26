@@ -9,6 +9,12 @@ arro3-core==0.9.1
 Deprecated==3.0.1
 wrapt==2.5.2
 
+# Base des fuseaux horaires : nécessaire sous Windows pour lire les colonnes
+# timestamp[UTC] avec pyarrow (sinon « zoneinfo module or pytz package must be installed »)
+tzdata==2026.6
+# Requis par DuckDB pour renvoyer à Python les colonnes TIMESTAMP WITH TIME ZONE
+pytz==2026.6
+
 # Tests
 pytest==9.2.0
 iniconfig==2.3.1

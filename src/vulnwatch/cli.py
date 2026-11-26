@@ -69,13 +69,51 @@ def cmd_landing_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bronze(args: argparse.Namespace) -> int:
+    from vulnwatch import bronze
+
+    t0 = time.perf_counter()
+    results = bronze.run(args.source, force=args.force)
+    for name, res in results.items():
+        written = [r for r in res if r.version is not None]
+        print(f"  bronze.raw_{name:<5} {len(written):>3} lot(s) écrit(s), "
+              f"{len(res) - len(written):>3} déjà présent(s), "
+              f"{sum(r.rows for r in written):>9} lignes ajoutées")
+    log.info("[bronze] durée %.1f s", time.perf_counter() - t0)
+    return 0
+
+
+def cmd_tables(args: argparse.Namespace) -> int:
+    """Inventaire des tables Delta : version, nombre de lots, lignes, fichiers."""
+    from vulnwatch import lake
+    from vulnwatch.storage import duckdb_connect
+
+    con = duckdb_connect()
+    print(f"{'table':<22} {'version':>7} {'lots':>5} {'lignes':>11} {'fichiers':>8}  colonnes")
+    for layer, name in [("bronze", "raw_cve"), ("bronze", "raw_epss"), ("bronze", "raw_kev"),
+                        ("meta", "lineage_log")]:
+        uri = lake.table_uri(layer, name)
+        dt = lake.open_table(uri)
+        if dt is None:
+            print(f"{layer + '.' + name:<22} {'—':>7}")
+            continue
+        rows = con.execute(f"SELECT count(*) FROM delta_scan('{uri}')").fetchone()[0]
+        batches = len(lake.partition_values(uri, "_batch_id"))
+        cols = [f.name for f in dt.schema().fields]
+        print(f"{layer + '.' + name:<22} {dt.version():>7} {batches or '-':>5} {rows:>11} "
+              f"{len(dt.file_uris()):>8}  {len(cols)}")
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
-    """Pipeline complet en une commande. Les couches bronze/silver/gold/meta
-    s'ajouteront ici au fil des étapes du projet."""
+    """Pipeline complet en une commande : vérifications → atterrissage → bronze.
+    Silver, gold et meta s'ajouteront ici au fil des étapes du projet."""
     if cmd_check(args) != 0:
         return 1
     args.source = "all"
-    return cmd_ingest(args)
+    if cmd_ingest(args) != 0:
+        return 1
+    return cmd_bronze(args)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -108,6 +146,13 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("landing-status", help="inventaire de la zone d'atterrissage")
     st.add_argument("source", nargs="?", choices=["cve", "epss", "kev"])
     st.set_defaults(func=cmd_landing_status)
+
+    br = sub.add_parser("bronze", help="zone d'atterrissage → tables Delta bronze")
+    br.add_argument("source", nargs="?", default="all", choices=["all", "cve", "epss", "kev"])
+    br.add_argument("--force", action="store_true", help="réécrire les lots déjà présents")
+    br.set_defaults(func=cmd_bronze)
+
+    sub.add_parser("tables", help="inventaire des tables Delta").set_defaults(func=cmd_tables)
 
     run = sub.add_parser("run", help="pipeline complet (une seule commande)")
     add_ingest_options(run)

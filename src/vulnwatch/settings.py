@@ -58,6 +58,7 @@ class S3Settings:
 @dataclass(frozen=True)
 class Settings:
     s3: S3Settings
+    lake_root: str          # racine des tables Delta : s3://lakehouse (ou un dossier local en test)
     landing_dir: Path
     cache_dir: Path
     log_level: str
@@ -89,6 +90,7 @@ def get_settings() -> Settings:
         quality = tomllib.load(fh)
     return Settings(
         s3=s3,
+        lake_root=_env("VW_LAKE_ROOT", f"s3://{s3.bucket}").rstrip("/"),
         landing_dir=landing,
         cache_dir=cache,
         log_level=_env("VW_LOG_LEVEL", "INFO").upper(),

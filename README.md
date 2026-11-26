@@ -96,6 +96,9 @@ python pipeline.py ingest epss --epss-days 7
 python pipeline.py ingest cve --cve-deltas 3
 python pipeline.py ingest cve --cve-no-baseline   # deltas seulement (sans la base de 674 Mo)
 python pipeline.py landing-status           # inventaire de la zone d'atterrissage
+python pipeline.py bronze                   # atterrissage → tables Delta bronze (les 3 sources)
+python pipeline.py bronze epss --force      # réécrire les lots EPSS déjà présents
+python pipeline.py tables                   # inventaire des tables Delta
 python -m pytest                            # tests (sans Docker)
 ```
 
@@ -130,17 +133,52 @@ data/landing/
   - 17/03/2025 : modèle v2025.03.14 (EPSS v4) ;
   - en 2026 : nouveau modèle v2026.06.15.
 - **CVE — trois versions de format coexistent** dans la base filtrée : `dataVersion` 5.0, 5.1 et 5.2.
+- **KEV — un instantané par jour (UTC).** Si le contenu est identique à la veille, le manifeste le signale (`unchanged_since_previous`).
 
 **Volumes mesurés le 25/11/2026 :**
 - base CVE : 431 850 fiches lues, 225 871 gardées (≥ 2023), dont 5 193 REJECTED, en 5 fichiers ; environ 8 min de téléchargement et 3 min de filtrage ;
 - delta CVE de 22h : 1 176 fiches ;
 - KEV : 1 805 entrées ;
 - EPSS : 0,7 à 2,9 Mo par jour.
-- **KEV — un instantané par jour (UTC).** Si le contenu est identique à la veille, le manifeste le signale (`unchanged_since_previous`).
 
 **Idempotence.**
 - Chaque unité (un jour EPSS, un instantané KEV, une base CVE, un delta CVE) a un manifeste, qui contient l'URL, le sha256 de la source, la taille, les objets déposés et leur nombre de lignes.
 - Le manifeste est écrit **en dernier**. Un atterrissage interrompu n'a donc pas de manifeste et sera refait au lancement suivant.
+
+## Couche bronze
+
+Trois tables Delta dans `s3://lakehouse/bronze/`. Elles sont partitionnées par `_batch_id`, et **un lot = une unité atterrie = une transaction Delta**.
+
+| Table | Un lot = | Contenu |
+|---|---|---|
+| `raw_cve` | la base du jour ou un delta horaire | métadonnées normalisées (`cve_id`, `state`, `data_version`, dates en UTC…) **et la fiche JSON complète** dans `record_json` |
+| `raw_epss` | un jour EPSS | `cve_id`, `epss`, `percentile`, `model_version`, `score_date`, `file_date` |
+| `raw_kev` | un instantané quotidien | les 13 champs CISA en snake_case (`cve_id`, `vendor_project`, `date_added`, `cwes`…) |
+
+Ce que fait cette couche :
+- **Colonnes techniques sur chaque ligne :** `_source_file` (le fichier atterri), `_ingested_at` (en UTC) et `_batch_id`.
+- **Noms et types normalisés :**
+  - `cveID` devient `cve_id` ;
+  - les dates ISO deviennent des `timestamp[UTC]` ou des `date` ;
+  - les scores deviennent des `float64` ;
+  - une valeur illisible devient NULL (elle est contrôlée en silver).
+- **Nouvelles colonnes acceptées** grâce à `schema_mode="merge"` :
+  - le lot EPSS 2021 crée la table (version 0) ;
+  - le lot 2022 y ajoute `percentile`, `model_version` et `score_date` (version 1) ;
+  - les anciennes lignes lisent ces colonnes à **NULL et non à 0** : en 2021 le percentile n'existait pas, alors que 0 voudrait dire « la faille la moins risquée ».
+- **Idempotence :** un lot déjà présent dans la table est ignoré. La liste des lots présents est lue dans le journal Delta, sans ouvrir aucune donnée. `--force` remplace un lot (DELETE puis WRITE), sans créer de doublon.
+- **Mémoire bornée :** la base CVE (226 000 fiches) est écrite en flux, par paquets de 10 000 fiches, dans une seule transaction.
+- **Lignage :** chaque écriture ajoute une ligne à `meta.lineage_log`, avec le fichier source, son sha256, la table cible, la version produite et le nombre de lignes.
+
+Pourquoi garder le JSON entier dans `raw_cve` : les fiches sont très imbriquées et hétérogènes (`dataVersion` 5.0, 5.1 et 5.2, blocs facultatifs). Le dépliage se fait en silver, en SQL (fonctions JSON de DuckDB). La colonne `record_json` est aussi celle que l'effacement RGPD réécrira.
+
+**Volumes mesurés le 26/11/2026** (premier passage en 70 s, relance en 1 s sans rien écrire) :
+
+| Table | Version | Lots | Lignes | Constats |
+|---|---|---|---|---|
+| `raw_cve` | 8 | 9 (1 base + 8 deltas) | 230 064 | 226 947 CVE distinctes, dont 815 corrigées par les deltas ; 4 040 jamais publiées (REJECTED) ; 96 713 avec des crédits nominatifs |
+| `raw_epss` | 38 | 39 | 14 315 541 | de 67 159 lignes/jour (2021) à 413 377 (2026) ; 4 modèles : aucun (2021), v2022.01.01, v2023.03.01, v2025.03.14, v2026.06.15 |
+| `raw_kev` | 0 | 1 | 1 805 | 362 failles liées à des rançongiciels ; ajouts du 03/11/2021 au 25/11/2026 |
 
 ## Avancement
 
@@ -148,10 +186,11 @@ data/landing/
 |---|---|
 | Structure, docker-compose (healthcheck), requirements figés, vérification des versions | fait |
 | Ingestion vers l'atterrissage (CVE, EPSS, KEV) + manifestes + idempotence + tests | fait |
-| Bronze (`raw_*`, `_batch_id`, `schema_mode="merge"`) | à faire |
+| Bronze (`raw_*`, `_batch_id`, `schema_mode="merge"`) + journal de lignage | fait |
 | Silver (MERGE, règles qualité en config, quarantaine, suivi des lots) | à faire |
 | Gold (recalcul par partition) | à faire |
-| Meta (qualité, lignage, catalogue, registre RGPD) | à faire |
+| Meta : lignage | fait (bronze) |
+| Meta : qualité, catalogue, registre RGPD | à faire |
 | Les 6 démos | à faire |
 
 ## Structure du dépôt
@@ -167,8 +206,11 @@ VulnWatch/
 │   └── quality_rules.toml   règles qualité + seuil de blocage
 ├── src/vulnwatch/
 │   ├── cli.py  settings.py  versions.py  storage.py
-│   └── landing/             common.py (HTTP, manifestes), cve.py, epss.py, kev.py
-├── tests/                   pytest (sans Docker : la zone S3 est simulée sur disque)
+│   ├── lake.py              adresses des tables Delta, écriture d'un lot (une transaction)
+│   ├── landing/             common.py (HTTP, manifestes), cve.py, epss.py, kev.py
+│   ├── bronze/              common.py (colonnes techniques, idempotence), cve.py, epss.py, kev.py
+│   └── meta/                lineage.py (journal de lignage)
+├── tests/                   pytest (sans Docker : tables Delta écrites dans un dossier temporaire)
 ├── demos/                   les 6 démonstrations (à venir)
 └── docs/
 ```
