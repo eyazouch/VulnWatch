@@ -1,0 +1,16 @@
+﻿cve_id;cvss;epss_j_7;epss_jour;hausse_7j;jour;titre
+CVE-2026-98432;9.8;0.008;0.848;0.841;2026-11-26;ipv4: free inet_opt and ireq_opt after an RCU grace period
+CVE-2024-23624;9.6;0.071;0.695;0.624;2026-11-26;D-Link DAP-1650 gena.cgi SUBSCRIBE Command Injection Vulnera
+CVE-2024-23625;9.6;0.073;0.695;0.622;2026-11-26;D-Link DAP-1650 SUBSCRIBE Callback Command Injection Vulnera
+CVE-2013-10050;8.7;0.133;0.752;0.619;2026-11-26;D-Link Devices tools_vct.xgi Authenticated RCE
+CVE-2026-114938;8.1;0.008;0.593;0.585;2026-11-26;
+CVE-2026-110264;10.0;0.013;0.54;0.527;2026-11-26;Integer Overflow or Wraparound in GitLab
+CVE-2023-4873;6.3;0.221;0.713;0.492;2026-11-26;Byzoro Smart S45F Multi-Service Secure Gateway Intelligent M
+CVE-2010-20121;9.3;0.051;0.54;0.489;2026-11-26;EasyFTP Server <= 1.7.0.11 CWD Command Stack Buffer Overflow
+CVE-2025-34117;9.3;0.208;0.694;0.486;2026-11-26;Netcore / Netis Routers RCE via UDP Port 53413 Backdoor
+CVE-2026-123007;9.2;0.064;0.456;0.392;2026-11-26;NGINX ngx_http_v2_module vulnerability
+CVE-2025-34102;9.3;0.095;0.485;0.39;2026-11-26;CryptoLog Unauthenticated RCE via SQL Injection and Command 
+CVE-2013-10048;9.3;0.166;0.513;0.347;2026-11-26;D-Link Devices command.php Unauthenticated RCE
+CVE-2013-10059;8.6;0.259;0.598;0.339;2026-11-26;D-Link Routers tools_vct.htm OS Command Injection
+CVE-2024-12847;9.8;0.304;0.638;0.335;2026-11-26;NETGEAR DGN setup.cgi OS Command Injection
+CVE-2025-34086;7.5;0.043;0.375;0.332;2026-11-26;Bolt CMS Authenticated Remote Code Execution via Profile Inj

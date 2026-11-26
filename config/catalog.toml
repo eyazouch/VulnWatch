@@ -1,0 +1,256 @@
+# VulnWatch — dictionnaire de données (lu par src/vulnwatch/meta/catalog.py).
+#
+# Le catalogue est GÉNÉRÉ à partir des tables Delta elles-mêmes (schéma, versions, volumes,
+# partitions, contraintes, lignage) ; ce fichier n'apporte que les DESCRIPTIONS.
+# Une colonne présente dans une table mais absente d'ici apparaît « non documentée » dans le
+# catalogue : c'est un contrôle de gouvernance (ex. une colonne ajoutée par une source).
+#
+# [columns] : description par nom de colonne, valable dans toutes les tables.
+# [table_columns."couche.table"] : précision propre à une table (prioritaire).
+
+[tables."bronze.raw_cve"]
+description = "Fiches CVE brutes (CVE List V5) : métadonnées extraites + fiche JSON complète. Un lot = la base du jour ou un delta horaire."
+grain = "une fiche CVE par lot (une même CVE peut figurer dans plusieurs lots)"
+[tables."bronze.raw_epss"]
+description = "Scores EPSS bruts, un fichier par jour. Montre l'évolution de schéma (percentile ajouté en 2022)."
+grain = "une CVE par jour"
+[tables."bronze.raw_kev"]
+description = "Catalogue CISA KEV brut, un instantané par jour."
+grain = "une vulnérabilité exploitée par instantané"
+[tables."silver.cve"]
+description = "Une ligne par CVE (publiée depuis 2023), version la plus récente (MERGE). Score CVSS retenu, CWE, crédits, colonnes dérivées."
+grain = "une CVE"
+[tables."silver.cve_cvss"]
+description = "Toutes les mesures CVSS d'une CVE (v2 à v4), de l'émetteur (cna) ou de tiers (CISA-ADP, Red Hat…)."
+grain = "une CVE × un fournisseur × une version CVSS"
+[tables."silver.cve_products"]
+description = "Produits touchés déclarés dans la fiche CVE."
+grain = "une CVE × un éditeur × un produit"
+[tables."silver.cve_cwe"]
+description = "Types de faiblesse (CWE) d'une CVE."
+grain = "une CVE × une CWE"
+[tables."silver.epss_daily"]
+description = "Score EPSS quotidien nettoyé, partitionné par jour."
+grain = "une CVE par jour"
+[tables."silver.kev"]
+description = "Catalogue CISA KEV nettoyé (MERGE sur cve_id)."
+grain = "une CVE exploitée"
+[tables."silver.dim_vendor"]
+description = "Dimension de référence des éditeurs : orthographes regroupées par clé normalisée."
+grain = "un éditeur"
+[tables."silver.dim_cwe"]
+description = "Dimension de référence des types de faiblesse (CWE) avec leur libellé."
+grain = "une CWE"
+[tables."silver.quarantine"]
+description = "Lignes rejetées par les règles qualité, avec la règle violée et la ligne complète."
+grain = "une ligne rejetée × une règle"
+[tables."gold.patch_priority"]
+description = "Classement quotidien des correctifs : score CVSS × EPSS × KEV, niveaux P1 à P4. Seule source des analyses « quoi corriger »."
+grain = "une CVE publiée × un jour"
+[tables."gold.vendor_risk"]
+description = "Risque cumulé par éditeur et par jour."
+grain = "un éditeur × un jour"
+[tables."gold.cve_trend_monthly"]
+description = "Tendance mensuelle des publications de CVE."
+grain = "un mois de publication"
+[tables."gold.epss_drift"]
+description = "CVE dont l'EPSS a fortement varié (1 jour ou 7 jours) ; signale les changements de modèle."
+grain = "une CVE × un jour (seulement les variations significatives)"
+[tables."meta.batch_registry"]
+description = "Registre des lots traités (bronze → silver) : base du traitement incrémental et de l'idempotence."
+grain = "un lot × une étape"
+[tables."meta.quality_log"]
+description = "Journal qualité : chaque règle évaluée sur chaque lot, taux de rejet, décision."
+grain = "un lot × une règle"
+[tables."meta.lineage_log"]
+description = "Journal de lignage : quelle version de quelle source a produit quelle version de quelle table."
+grain = "une écriture × une source"
+[tables."meta.erasure_register"]
+description = "Registre des effacements RGPD (empreinte du nom, jamais le nom), un événement par ligne."
+grain = "une demande × une étape (erased, vacuumed)"
+[tables."meta.catalog_tables"]
+description = "Catalogue généré : une ligne par table Delta."
+grain = "une table"
+[tables."meta.catalog_columns"]
+description = "Catalogue généré : une ligne par colonne, avec type, description et taux de NULL."
+grain = "une colonne"
+
+[columns]
+# --- identifiants ---
+cve_id = "Identifiant CVE (CVE-AAAA-NNNN), clé métier"
+cve_sk = "Identifiant technique de la CVE (entier 64 bits, hachage stable de cve_id)"
+vendor_sk = "Identifiant technique de l'éditeur (hachage de vendor_key)"
+cwe_sk = "Identifiant technique de la CWE (hachage de cwe_id)"
+vendor_key = "Nom d'éditeur normalisé (minuscules, sans ponctuation) : clé de regroupement"
+cwe_id = "Type de faiblesse (CWE-79…)"
+# --- colonnes techniques ---
+_source_file = "Fichier de la zone d'atterrissage dont provient la ligne"
+_ingested_at = "Date d'ingestion en bronze (UTC)"
+_batch_id = "Lot d'origine (= unité atterrie) ; colonne de partition"
+_silver_batch_id = "Dernier lot bronze qui a écrit ou modifié la ligne"
+_silver_updated_at = "Date de la dernière écriture de la ligne en silver (UTC)"
+# --- fiche CVE ---
+state = "État de la fiche : PUBLISHED ou REJECTED"
+data_type = "Type de document (CVE_RECORD)"
+data_version = "Version du format de fiche (5.0, 5.1, 5.2)"
+assigner_org_id = "Identifiant de l'organisme qui a attribué le numéro (CNA)"
+assigner_short_name = "Nom court du CNA (mitre, redhat, wordfence…)"
+date_reserved = "Date de réservation du numéro (UTC)"
+date_published = "Date de publication (UTC)"
+date_updated = "Date de dernière mise à jour de la fiche (UTC) ; pilote le MERGE"
+date_rejected = "Date de rejet (fiches REJECTED)"
+record_json = "Fiche CVE complète, telle que publiée (JSON) ; réécrite en cas d'effacement RGPD"
+title = "Titre de la vulnérabilité"
+description = "Première description de la fiche (ou motif du rejet)"
+credits = "Personnes et organismes crédités (donnée personnelle : soumise au droit à l'effacement)"
+credits_count = "Nombre de crédits"
+cwe_ids = "Liste des CWE de la fiche"
+cwe_text = "Libellé de la CWE tel qu'écrit dans la fiche"
+vendor_count = "Nombre d'éditeurs distincts touchés"
+published_month = "Mois de publication (1er jour du mois)"
+days_reserved_to_published = "Jours entre réservation et publication"
+is_rejected = "Fiche rejetée"
+# --- CVSS ---
+cvss_score = "Score CVSS retenu (0-10) : la version la plus récente, l'émetteur avant un tiers"
+cvss_version = "Version CVSS (2.0, 3.0, 3.1, 4.0)"
+cvss_severity = "Gravité CVSS : CRITICAL, HIGH, MEDIUM, LOW, NONE"
+cvss_source = "Qui a fourni le score retenu (cna ou organisme tiers)"
+cvss_missing = "Aucun score CVSS : la valeur par défaut de config/gold.toml a servi"
+has_cvss_v4 = "La fiche contient un score CVSS v4"
+provider = "Fournisseur de la mesure : cna (émetteur) ou organisme tiers (CISA-ADP…)"
+base_score = "Score CVSS de base (0-10)"
+base_severity = "Gravité déclarée avec ce score"
+vector_string = "Vecteur CVSS (CVSS:3.1/AV:N/…)"
+# --- produits ---
+vendor = "Éditeur tel qu'écrit dans la fiche"
+product = "Produit touché"
+default_status = "Statut par défaut des versions (affected / unaffected)"
+versions_count = "Nombre de plages de versions déclarées"
+# --- EPSS ---
+epss = "Probabilité d'exploitation dans les 30 jours (0-1), modèle EPSS"
+percentile = "Rang de l'EPSS parmi toutes les CVE (0-1) ; absent avant 2022 (NULL)"
+model_version = "Version du modèle EPSS (v2022.01.01, v2023.03.01, v2025.03.14, v2026.06.15)"
+score_date = "Jour du score EPSS"
+file_date = "Jour du fichier EPSS (d'après son nom)"
+epss_band = "Classe de risque EPSS : faible (< 1 %), moyen (1-10 %), élevé (≥ 10 %)"
+epss_model_version = "Version du modèle EPSS utilisée ce jour-là"
+# --- KEV ---
+vendor_project = "Éditeur selon la CISA"
+vulnerability_name = "Nom de la vulnérabilité selon la CISA"
+date_added = "Date d'ajout au catalogue des failles exploitées"
+due_date = "Échéance de correction imposée par la CISA aux agences fédérales"
+remediation_days = "Jours entre ajout et échéance CISA"
+known_ransomware_campaign_use = "Usage connu par des rançongiciels : Known / Unknown"
+ransomware_known = "Faille utilisée par des rançongiciels"
+cwes = "Liste des CWE selon la CISA"
+short_description = "Description courte (CISA)"
+required_action = "Action demandée (CISA)"
+notes = "Références et notes (CISA)"
+forensic_triage = "Champ ajouté par la CISA en 2026 (indications d'investigation) ; accepté en bronze par évolution de schéma, pas encore exploité en silver"
+catalog_version = "Version du catalogue KEV"
+date_released = "Date de publication du catalogue"
+in_kev = "Dans le catalogue KEV à la date du classement"
+kev_date_added = "Date d'ajout à KEV (si antérieure au classement)"
+kev_due_date = "Échéance CISA (si dans KEV)"
+# --- gold ---
+snapshot_date = "Jour du classement (= jour EPSS) ; colonne de partition"
+priority_score = "Score de priorité 0-100 = 100 × CVSS/10 × probabilité (1 si KEV, sinon EPSS)"
+priority_tier = "Niveau : P1 exploitée, P2 probable et grave, P3 à surveiller, P4 à planifier"
+sla_days = "Délai de correction recommandé (jours) pour ce niveau"
+rank_in_day = "Rang de la CVE dans le classement du jour (1 = la plus urgente)"
+vendor_name = "Nom d'éditeur affiché (orthographe la plus fréquente)"
+cve_count = "Nombre de CVE"
+critical_count = "Nombre de CVE de gravité CRITICAL"
+high_count = "Nombre de CVE de gravité HIGH"
+medium_count = "Nombre de CVE de gravité MEDIUM"
+low_count = "Nombre de CVE de gravité LOW ou NONE"
+no_score_count = "Nombre de CVE sans score CVSS"
+avg_cvss = "Score CVSS moyen"
+avg_epss = "EPSS moyen"
+max_epss = "EPSS maximal"
+kev_count = "Nombre de CVE dans KEV (exploitées)"
+ransomware_count = "Nombre de CVE utilisées par des rançongiciels"
+p1_count = "Nombre de CVE en P1"
+p2_count = "Nombre de CVE en P2"
+risk_score = "Somme des scores de priorité des CVE de l'éditeur"
+risk_rank = "Rang de l'éditeur ce jour-là (1 = le plus à risque)"
+cve_published = "Nombre de CVE publiées dans le mois"
+cvss_v4_pct = "Part des CVE avec un score CVSS v4 (%)"
+kev_pct = "Part des CVE du mois aujourd'hui dans KEV (%)"
+median_days_reserved_to_published = "Délai médian réservation → publication (jours)"
+with_credits_pct = "Part des CVE qui créditent quelqu'un (%)"
+epss_prev_day = "EPSS de la veille"
+drift_1d = "Variation de l'EPSS en 1 jour"
+epss_7d_ago = "EPSS 7 jours plus tôt"
+drift_7d = "Variation de l'EPSS en 7 jours"
+model_version_prev_day = "Modèle EPSS de la veille"
+model_changed = "Le modèle EPSS a changé entre la veille et ce jour (variation non due à la menace)"
+direction = "Sens de la variation : hausse ou baisse"
+published_since_2023 = "La CVE fait partie du périmètre (publiée depuis 2023)"
+# --- dimensions ---
+spellings_count = "Nombre d'orthographes différentes regroupées"
+sample_spellings = "Exemples d'orthographes (5 au plus)"
+cwe_name = "Libellé de la CWE"
+# --- quarantaine ---
+source_table = "Table silver visée par la règle"
+batch_id = "Lot concerné"
+rule_name = "Règle qualité (config/quality_rules.toml)"
+severity = "Gravité de la règle : block ou warn"
+record_key = "Clé de la ligne rejetée (cve_id)"
+payload = "Ligne rejetée complète (JSON)"
+quarantined_at = "Date de mise en quarantaine (UTC)"
+# --- meta ---
+run_id = "Identifiant du lancement du pipeline"
+step = "Étape (landing→bronze, bronze→silver, silver→gold…)"
+source_version = "Version de la table source utilisée"
+status = "Statut (done, blocked / erased, vacuumed)"
+rows_in = "Lignes lues dans le lot"
+rows_written = "Lignes écrites"
+rows_quarantined = "Lignes mises en quarantaine"
+processed_at = "Date de traitement (UTC)"
+table_name = "Table contrôlée"
+rows_checked = "Lignes contrôlées"
+rows_failed = "Lignes en violation"
+fail_rate_pct = "Taux de rejet (%)"
+threshold_pct = "Seuil de blocage (%) pour une règle block"
+outcome = "Décision : pass, quarantined, blocked"
+checked_at = "Date du contrôle (UTC)"
+source_kind = "Nature de la source : landing_file ou delta_table"
+source = "Source (clé de fichier ou table)"
+source_sha256 = "Empreinte du fichier source"
+target_table = "Table écrite"
+target_version = "Version produite"
+rows = "Lignes écrites"
+recorded_at = "Date d'enregistrement (UTC)"
+source_table_id = "Identifiant unique Delta de la table source"
+target_table_id = "Identifiant unique Delta de la table écrite (distingue une table recréée)"
+request_id = "Numéro de la demande d'effacement"
+subject_sha256 = "Empreinte sha256 du nom effacé (jamais le nom)"
+reason = "Motif"
+requested_at = "Date de l'événement (UTC)"
+rows_rewritten = "Lignes réécrites"
+tables = "Tables modifiées"
+versions = "Versions avant → après, par table (JSON)"
+landing_files_rewritten = "Fichiers d'atterrissage réécrits"
+cache_files_deleted = "Fichiers de cache supprimés"
+vacuumed_at = "Date du VACUUM (UTC)"
+vacuum_files_removed = "Fichiers supprimés physiquement par VACUUM"
+
+[table_columns."silver.cve"]
+cvss_severity = "Gravité du score retenu (déclarée, ou déduite du score si absente)"
+[table_columns."gold.patch_priority"]
+cvss_score = "Score CVSS retenu pour la CVE (silver.cve)"
+epss = "EPSS de la CVE ce jour-là (NULL si la CVE n'a pas encore de score EPSS)"
+[table_columns."gold.vendor_risk"]
+cve_count = "Nombre de CVE publiées touchant l'éditeur (à la date du classement)"
+[table_columns."gold.cve_trend_monthly"]
+kev_count = "CVE du mois qui sont aujourd'hui dans KEV"
+ransomware_count = "CVE du mois utilisées par des rançongiciels"
+[table_columns."silver.dim_vendor"]
+cve_count = "CVE touchant l'éditeur (d'après les fiches)"
+kev_count = "CVE de l'éditeur dans KEV"
+[table_columns."silver.dim_cwe"]
+cve_count = "CVE de ce type de faiblesse (d'après les fiches)"
+kev_count = "CVE de ce type dans KEV"
+[table_columns."meta.lineage_log"]
+batch_id = "Lot concerné (si l'écriture provient d'un lot)"

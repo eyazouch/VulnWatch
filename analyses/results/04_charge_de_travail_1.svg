@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="100%" style="max-width:900px;height:auto" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Nombre de CVE en P1 et P2 par jour (30 derniers jours)">
+<rect width="900" height="400" fill="#fcfcfb"/>
+<text x="64" y="24" font-size="16" font-weight="600" fill="#0b0b0b">Nombre de CVE en P1 et P2 par jour (30 derniers jours)</text>
+<text x="64" y="44" font-size="12" fill="#52514e">CVE urgentes par jour</text>
+<line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="312.0" font-size="11" fill="#52514e" text-anchor="end">0</text>
+<line x1="64" x2="856" y1="245.0" y2="245.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="249.0" font-size="11" fill="#52514e" text-anchor="end">500</text>
+<line x1="64" x2="856" y1="182.0" y2="182.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="186.0" font-size="11" fill="#52514e" text-anchor="end">1 000</text>
+<line x1="64" x2="856" y1="119.0" y2="119.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="123.0" font-size="11" fill="#52514e" text-anchor="end">1 500</text>
+<line x1="64" x2="856" y1="56.0" y2="56.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="60.0" font-size="11" fill="#52514e" text-anchor="end">2 000</text>
+<text x="77.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 77.2 324)">28/10</text>
+<text x="103.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 103.6 324)">29/10</text>
+<text x="130.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 130.0 324)">30/10</text>
+<text x="156.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 156.4 324)">31/10</text>
+<text x="182.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 182.8 324)">01/11</text>
+<text x="209.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 209.2 324)">02/11</text>
+<text x="235.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 235.6 324)">03/11</text>
+<text x="262.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 262.0 324)">04/11</text>
+<text x="288.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 288.4 324)">05/11</text>
+<text x="314.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 314.8 324)">06/11</text>
+<text x="341.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 341.2 324)">07/11</text>
+<text x="367.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 367.6 324)">08/11</text>
+<text x="394.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 394.0 324)">09/11</text>
+<text x="420.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 420.4 324)">10/11</text>
+<text x="446.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 446.8 324)">11/11</text>
+<text x="473.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 473.2 324)">12/11</text>
+<text x="499.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 499.6 324)">13/11</text>
+<text x="526.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 526.0 324)">14/11</text>
+<text x="552.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 552.4 324)">15/11</text>
+<text x="578.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 578.8 324)">16/11</text>
+<text x="605.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 605.2 324)">17/11</text>
+<text x="631.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 631.6 324)">18/11</text>
+<text x="658.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 658.0 324)">19/11</text>
+<text x="684.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 684.4 324)">20/11</text>
+<text x="710.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 710.8 324)">21/11</text>
+<text x="737.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 737.2 324)">22/11</text>
+<text x="763.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 763.6 324)">23/11</text>
+<text x="790.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 790.0 324)">24/11</text>
+<text x="816.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 816.4 324)">25/11</text>
+<text x="842.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 842.8 324)">26/11</text>
+<polyline fill="none" stroke="#2a78d6" stroke-width="2" points="77.2,216.8 103.6,216.5 130.0,216.4 156.4,216.4 182.8,216.4 209.2,216.4 235.6,216.1 262.0,216.0 288.4,216.0 314.8,215.9 341.2,215.9 367.6,215.9 394.0,215.4 420.4,214.6 446.8,214.6 473.2,214.6 499.6,214.4 526.0,214.4 552.4,214.4 578.8,214.4 605.2,214.3 631.6,213.8 658.0,213.8 684.4,213.2 710.8,213.2 737.2,213.2 763.6,213.0 790.0,212.7 816.4,211.5 842.8,211.4"/>
+<circle cx="77.2" cy="216.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>28/10 — p1 : 724</title></circle>
+<circle cx="103.6" cy="216.5" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>29/10 — p1 : 726</title></circle>
+<circle cx="130.0" cy="216.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>30/10 — p1 : 727</title></circle>
+<circle cx="156.4" cy="216.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>31/10 — p1 : 727</title></circle>
+<circle cx="182.8" cy="216.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>01/11 — p1 : 727</title></circle>
+<circle cx="209.2" cy="216.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>02/11 — p1 : 727</title></circle>
+<circle cx="235.6" cy="216.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>03/11 — p1 : 729</title></circle>
+<circle cx="262.0" cy="216.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>04/11 — p1 : 730</title></circle>
+<circle cx="288.4" cy="216.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>05/11 — p1 : 730</title></circle>
+<circle cx="314.8" cy="215.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>06/11 — p1 : 731</title></circle>
+<circle cx="341.2" cy="215.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>07/11 — p1 : 731</title></circle>
+<circle cx="367.6" cy="215.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>08/11 — p1 : 731</title></circle>
+<circle cx="394.0" cy="215.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>09/11 — p1 : 735</title></circle>
+<circle cx="420.4" cy="214.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>10/11 — p1 : 741</title></circle>
+<circle cx="446.8" cy="214.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>11/11 — p1 : 741</title></circle>
+<circle cx="473.2" cy="214.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>12/11 — p1 : 741</title></circle>
+<circle cx="499.6" cy="214.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>13/11 — p1 : 743</title></circle>
+<circle cx="526.0" cy="214.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>14/11 — p1 : 743</title></circle>
+<circle cx="552.4" cy="214.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>15/11 — p1 : 743</title></circle>
+<circle cx="578.8" cy="214.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>16/11 — p1 : 743</title></circle>
+<circle cx="605.2" cy="214.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>17/11 — p1 : 744</title></circle>
+<circle cx="631.6" cy="213.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>18/11 — p1 : 748</title></circle>
+<circle cx="658.0" cy="213.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>19/11 — p1 : 748</title></circle>
+<circle cx="684.4" cy="213.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>20/11 — p1 : 752</title></circle>
+<circle cx="710.8" cy="213.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>21/11 — p1 : 752</title></circle>
+<circle cx="737.2" cy="213.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>22/11 — p1 : 752</title></circle>
+<circle cx="763.6" cy="213.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>23/11 — p1 : 754</title></circle>
+<circle cx="790.0" cy="212.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>24/11 — p1 : 756</title></circle>
+<circle cx="816.4" cy="211.5" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>25/11 — p1 : 766</title></circle>
+<circle cx="842.8" cy="211.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>26/11 — p1 : 767</title></circle>
+<text x="848.8" y="215.4" font-size="11" fill="#0b0b0b">p1</text>
+<polyline fill="none" stroke="#eb6834" stroke-width="2" points="77.2,76.9 103.6,76.9 130.0,76.8 156.4,76.8 182.8,76.8 209.2,76.8 235.6,76.7 262.0,76.5 288.4,76.7 314.8,76.5 341.2,76.2 367.6,76.0 394.0,75.2 420.4,74.8 446.8,74.8 473.2,74.6 499.6,73.9 526.0,73.4 552.4,73.3 578.8,73.1 605.2,72.9 631.6,72.6 658.0,72.3 684.4,71.8 710.8,70.6 737.2,70.5 763.6,70.5 790.0,61.0 816.4,234.9 842.8,234.5"/>
+<circle cx="77.2" cy="76.9" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>28/10 — p2 : 1 834</title></circle>
+<circle cx="103.6" cy="76.9" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>29/10 — p2 : 1 834</title></circle>
+<circle cx="130.0" cy="76.8" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>30/10 — p2 : 1 835</title></circle>
+<circle cx="156.4" cy="76.8" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>31/10 — p2 : 1 835</title></circle>
+<circle cx="182.8" cy="76.8" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>01/11 — p2 : 1 835</title></circle>
+<circle cx="209.2" cy="76.8" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>02/11 — p2 : 1 835</title></circle>
+<circle cx="235.6" cy="76.7" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>03/11 — p2 : 1 836</title></circle>
+<circle cx="262.0" cy="76.5" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>04/11 — p2 : 1 837</title></circle>
+<circle cx="288.4" cy="76.7" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>05/11 — p2 : 1 836</title></circle>
+<circle cx="314.8" cy="76.5" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>06/11 — p2 : 1 837</title></circle>
+<circle cx="341.2" cy="76.2" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>07/11 — p2 : 1 840</title></circle>
+<circle cx="367.6" cy="76.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>08/11 — p2 : 1 841</title></circle>
+<circle cx="394.0" cy="75.2" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>09/11 — p2 : 1 848</title></circle>
+<circle cx="420.4" cy="74.8" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>10/11 — p2 : 1 851</title></circle>
+<circle cx="446.8" cy="74.8" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>11/11 — p2 : 1 851</title></circle>
+<circle cx="473.2" cy="74.6" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>12/11 — p2 : 1 852</title></circle>
+<circle cx="499.6" cy="73.9" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>13/11 — p2 : 1 858</title></circle>
+<circle cx="526.0" cy="73.4" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>14/11 — p2 : 1 862</title></circle>
+<circle cx="552.4" cy="73.3" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>15/11 — p2 : 1 863</title></circle>
+<circle cx="578.8" cy="73.1" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>16/11 — p2 : 1 864</title></circle>
+<circle cx="605.2" cy="72.9" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>17/11 — p2 : 1 866</title></circle>
+<circle cx="631.6" cy="72.6" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>18/11 — p2 : 1 868</title></circle>
+<circle cx="658.0" cy="72.3" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>19/11 — p2 : 1 871</title></circle>
+<circle cx="684.4" cy="71.8" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>20/11 — p2 : 1 875</title></circle>
+<circle cx="710.8" cy="70.6" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>21/11 — p2 : 1 884</title></circle>
+<circle cx="737.2" cy="70.5" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>22/11 — p2 : 1 885</title></circle>
+<circle cx="763.6" cy="70.5" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>23/11 — p2 : 1 885</title></circle>
+<circle cx="790.0" cy="61.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>24/11 — p2 : 1 960</title></circle>
+<circle cx="816.4" cy="234.9" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>25/11 — p2 : 580</title></circle>
+<circle cx="842.8" cy="234.5" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>26/11 — p2 : 583</title></circle>
+<text x="848.8" y="238.5" font-size="11" fill="#0b0b0b">p2</text>
+<line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#52514e" stroke-width="1"/>
+<rect x="596" y="16" width="12" height="12" rx="3" fill="#2a78d6"/>
+<text x="614" y="26" font-size="12" fill="#0b0b0b">p1</text>
+<rect x="726" y="16" width="12" height="12" rx="3" fill="#eb6834"/>
+<text x="744" y="26" font-size="12" fill="#0b0b0b">p2</text>
+</svg>

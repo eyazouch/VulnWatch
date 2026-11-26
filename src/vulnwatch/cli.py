@@ -149,6 +149,28 @@ def cmd_gold(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_catalog(args: argparse.Namespace) -> int:
+    from vulnwatch.meta import catalog
+
+    n_tables, n_cols, undocumented = catalog.run()
+    print(f"  catalogue : {n_tables} tables, {n_cols} colonnes, {undocumented} colonne(s) non "
+          f"documentée(s) → meta.catalog_tables, meta.catalog_columns, docs/catalogue.md")
+    return 0
+
+
+def cmd_analyses(args: argparse.Namespace) -> int:
+    from vulnwatch import analysis
+
+    t0 = time.perf_counter()
+    done = analysis.run(only=args.only or None)
+    for d in done:
+        sc = d["scenario"]
+        tag = "  [lakehouse]" if sc.lakehouse else ""
+        print(f"  {sc.number}. {sc.question}{tag}")
+    print(f"  → analyses/results/*.csv, *.svg et docs/analyses.md ({time.perf_counter() - t0:.0f} s)")
+    return 0
+
+
 DEMOS = {1: "01_schema_evolution", 2: "02_merge_time_travel", 3: "03_gdpr_erasure",
          4: "04_check_atomicity", 5: "05_history", 6: "06_optimize_zorder"}
 
@@ -183,11 +205,11 @@ def cmd_erase(args: argparse.Namespace) -> int:
 
 def cmd_run(args: argparse.Namespace) -> int:
     """Pipeline complet en une commande :
-    vérifications → atterrissage → bronze → silver → gold."""
+    vérifications → atterrissage → bronze → silver → gold → catalogue."""
     if cmd_check(args) != 0:
         return 1
     args.source = "all"
-    for step in (cmd_ingest, cmd_bronze, cmd_silver, cmd_gold):
+    for step in (cmd_ingest, cmd_bronze, cmd_silver, cmd_gold, cmd_catalog):
         if step(args) != 0:
             return 1
     return 0
@@ -251,6 +273,10 @@ def build_parser() -> argparse.ArgumentParser:
     er.add_argument("--vacuum", action="store_true", help="supprimer aussi les anciennes versions")
     er.set_defaults(func=cmd_erase)
 
+    sub.add_parser("catalog", help="génère le catalogue des tables").set_defaults(func=cmd_catalog)
+    an = sub.add_parser("analyses", help="scénarios d'analyse sur la couche gold")
+    an.add_argument("only", nargs="*", type=int, help="numéros de scénarios (défaut : tous)")
+    an.set_defaults(func=cmd_analyses)
     sub.add_parser("tables", help="inventaire des tables Delta").set_defaults(func=cmd_tables)
 
     run = sub.add_parser("run", help="pipeline complet (une seule commande)")

@@ -310,6 +310,55 @@ python pipeline.py demo 0     # les six, la démo RGPD en dernier (son VACUUM su
 | 5 Historique | journal complet de `silver.cve` (WRITE, MERGE, effacement, VACUUM) relié au lignage |
 | 6 Optimisation | `meta.quality_log` passe de 98 fichiers à 1 (requête ×2,1) ; Z-order : requête ciblée ×1,9 |
 
+## Gouvernance : catalogue et dictionnaire de données
+
+`python pipeline.py catalog` génère le catalogue (il est aussi lancé à la fin de `run`). Il est enregistré dans `meta.catalog_tables` et `meta.catalog_columns`, et lisible dans **[docs/catalogue.md](docs/catalogue.md)**.
+
+Tout est lu dans les tables Delta, sans parcourir les données :
+- schéma, partitions, contraintes ;
+- version, date de création, dernière opération ;
+- lignes, fichiers, taille ;
+- **taux de NULL par colonne**, tiré des statistiques du journal ;
+- **tables amont**, d'après le lignage.
+
+Les descriptions viennent du dictionnaire `config/catalog.toml`. Toute colonne sans description est signalée « non documentée » ; c'est un contrôle de gouvernance. État actuel : 20 tables, 245 colonnes, **0 non documentée**.
+
+Ce contrôle a déjà servi : le catalogue CISA KEV a reçu en 2026 une colonne `forensic_triage`. Elle a été acceptée en bronze par évolution de schéma, puis repérée et documentée grâce au catalogue.
+
+Les trois journaux de gouvernance :
+
+| Journal | Contenu |
+|---|---|
+| `meta.quality_log` | chaque règle, sur chaque lot : lignes contrôlées, rejetées, taux, décision |
+| `meta.lineage_log` | fichier ou table source (version, sha256) → table cible (version, identifiant unique) |
+| `meta.erasure_register` | effacements RGPD (empreinte du nom), un événement par étape |
+
+## Scénarios d'analyse
+
+`python pipeline.py analyses` exécute les 8 scénarios, **sur la couche gold uniquement**. Il produit :
+- `analyses/results/*.csv` (séparateur « ; », lisible dans Excel) ;
+- 5 graphiques SVG ;
+- le rapport **[docs/analyses.md](docs/analyses.md)** : pour chaque scénario, la question, le SQL, le résultat, l'interprétation et la limite.
+
+Les questions sont définies dans `src/vulnwatch/analysis/scenarios.py`.
+
+| # | Question métier | Constat principal (26/11/2026) |
+|---|---|---|
+| 1 | Quelles failles corriger en priorité aujourd'hui ? | 767 P1 et 583 P2 sur ~222 000 CVE : l'effort porte sur 0,6 % des failles |
+| 2 | Le CVSS suffit-il ? | 1,5 % seulement des CVE « critiques » sont exploitées, et **58 % des failles exploitées ne sont pas critiques** |
+| 3 | Chez quels éditeurs concentrer l'effort ? | Microsoft (8,5 % du risque) ; Ivanti et Citrix pèsent lourd malgré peu de CVE |
+| 4 | La charge urgente augmente-t-elle ? | P1 monte lentement (724 → 767). **P2 s'effondre de 1 960 à 580 le 25/11** : recalibrage EPSS non signalé par `model_version` |
+| 5 | Le volume de failles évolue-t-il ? | De ~2 400 CVE par mois en 2023 à plus de 15 000 fin 2026 ; CVSS v4 sur 25 à 43 % des fiches |
+| 6 | Quelles failles deviennent dangereuses avant d'être exploitées ? | Des hausses d'EPSS de 30 à 84 points en 7 jours ; 102 des 118 alertes sont déjà en P2 |
+| 7 | 🔷 Qu'est-ce qui a changé depuis le calcul précédent ? (**voyage dans le temps**) | 221 761 lignes identiques, 14 CVE nouvelles ; aucun changement de niveau, prouvé |
+| 8 | 🔷 L'EPSS v4 a-t-il bouleversé les priorités ? (**historisation**) | Le 17/03/2025, 58 289 CVE bougent (×700) et 6 379 changent de niveau |
+
+**Constat inattendu (scénario 4).** Le 25/11/2026, toute la distribution EPSS a changé :
+- l'EPSS moyen passe de 0,0259 à 0,0236 ;
+- le 99e centile passe de 0,53 à 0,41.
+
+La version de modèle annoncée, elle, est restée `v2026.06.15`. Notre indicateur `model_changed` ne pouvait donc pas le voir. Il faudrait ajouter une règle qualité **au niveau du lot**, qui comparerait la distribution du jour à celle de la veille et alerterait en cas d'écart anormal.
+
 ## Avancement
 
 | Étape | État |
@@ -321,8 +370,9 @@ python pipeline.py demo 0     # les six, la démo RGPD en dernier (son VACUUM su
 | Gold : 4 tables, recalcul par partition (overwrite + prédicat), score configurable | fait |
 | Meta : lignage, journal qualité, registre des lots | fait |
 | Meta : registre des effacements | fait |
-| Meta : catalogue généré automatiquement | à faire |
-| Scénarios d'analyse (6 à 8 questions, SQL + résultat + interprétation) | à faire |
+| Meta : catalogue généré automatiquement + dictionnaire de données (0 colonne non documentée) | fait |
+| Scénarios d'analyse : 8 questions sur gold, dont 2 lakehouse ; CSV, graphiques SVG, rapport | fait |
+| Livrables : document d'installation (PDF, Windows + Linux/macOS), présentation, vidéo | à faire |
 | Les 6 démos (sorties dans `docs/demos/`) + effacement RGPD (`pipeline.py erase`) + registre des effacements | fait |
 
 ## Structure du dépôt
@@ -348,5 +398,6 @@ VulnWatch/
 │   └── meta/                lineage.py (journal de lignage)
 ├── tests/                   pytest (sans Docker : tables Delta écrites dans un dossier temporaire)
 ├── demos/                   les 6 démonstrations (voir demos/README.md)
+├── analyses/results/        résultats des scénarios (CSV, SVG)
 └── docs/
 ```

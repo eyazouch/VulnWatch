@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="100%" style="max-width:900px;height:auto" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Publications mensuelles depuis 2023">
+<rect width="900" height="400" fill="#fcfcfb"/>
+<text x="64" y="24" font-size="16" font-weight="600" fill="#0b0b0b">Publications mensuelles depuis 2023</text>
+<text x="64" y="44" font-size="12" fill="#52514e">CVE publiées par mois</text>
+<line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="312.0" font-size="11" fill="#52514e" text-anchor="end">0</text>
+<line x1="64" x2="856" y1="245.0" y2="245.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="249.0" font-size="11" fill="#52514e" text-anchor="end">5 000</text>
+<line x1="64" x2="856" y1="182.0" y2="182.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="186.0" font-size="11" fill="#52514e" text-anchor="end">10 000</text>
+<line x1="64" x2="856" y1="119.0" y2="119.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="123.0" font-size="11" fill="#52514e" text-anchor="end">15 000</text>
+<line x1="64" x2="856" y1="56.0" y2="56.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="60.0" font-size="11" fill="#52514e" text-anchor="end">20 000</text>
+<text x="72.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 72.4 324)">2023-01</text>
+<text x="106.1" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 106.1 324)">2023-03</text>
+<text x="139.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 139.8 324)">2023-05</text>
+<text x="173.5" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 173.5 324)">2023-07</text>
+<text x="207.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 207.2 324)">2023-09</text>
+<text x="240.9" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 240.9 324)">2023-11</text>
+<text x="274.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 274.6 324)">2024-01</text>
+<text x="308.3" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 308.3 324)">2024-03</text>
+<text x="342.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 342.0 324)">2024-05</text>
+<text x="375.7" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 375.7 324)">2024-07</text>
+<text x="409.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 409.4 324)">2024-09</text>
+<text x="443.1" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 443.1 324)">2024-11</text>
+<text x="476.9" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 476.9 324)">2025-01</text>
+<text x="510.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 510.6 324)">2025-03</text>
+<text x="544.3" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 544.3 324)">2025-05</text>
+<text x="578.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 578.0 324)">2025-07</text>
+<text x="611.7" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 611.7 324)">2025-09</text>
+<text x="645.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 645.4 324)">2025-11</text>
+<text x="679.1" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 679.1 324)">2026-01</text>
+<text x="712.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 712.8 324)">2026-03</text>
+<text x="746.5" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 746.5 324)">2026-05</text>
+<text x="780.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 780.2 324)">2026-07</text>
+<text x="813.9" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 813.9 324)">2026-09</text>
+<text x="847.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 847.6 324)">2026-11</text>
+<path d="M67.5,308.0 V282.4 Q67.5,278.4 71.5,278.4 H73.3 Q77.3,278.4 77.3,282.4 V308.0 Z" fill="#2a78d6"><title>2023-01 — cve : 2 351</title></path>
+<path d="M84.4,308.0 V284.7 Q84.4,280.7 88.4,280.7 H90.2 Q94.2,280.7 94.2,284.7 V308.0 Z" fill="#2a78d6"><title>2023-02 — cve : 2 164</title></path>
+<path d="M101.2,308.0 V280.7 Q101.2,276.7 105.2,276.7 H107.0 Q111.0,276.7 111.0,280.7 V308.0 Z" fill="#2a78d6"><title>2023-03 — cve : 2 488</title></path>
+<path d="M118.1,308.0 V283.0 Q118.1,279.0 122.1,279.0 H123.9 Q127.9,279.0 127.9,283.0 V308.0 Z" fill="#2a78d6"><title>2023-04 — cve : 2 302</title></path>
+<path d="M134.9,308.0 V281.5 Q134.9,277.5 138.9,277.5 H140.7 Q144.7,277.5 144.7,281.5 V308.0 Z" fill="#2a78d6"><title>2023-05 — cve : 2 420</title></path>
+<path d="M151.8,308.0 V281.8 Q151.8,277.8 155.8,277.8 H157.6 Q161.6,277.8 161.6,281.8 V308.0 Z" fill="#2a78d6"><title>2023-06 — cve : 2 395</title></path>
+<path d="M168.6,308.0 V283.1 Q168.6,279.1 172.6,279.1 H174.4 Q178.4,279.1 178.4,283.1 V308.0 Z" fill="#2a78d6"><title>2023-07 — cve : 2 294</title></path>
+<path d="M185.5,308.0 V280.8 Q185.5,276.8 189.5,276.8 H191.3 Q195.3,276.8 195.3,280.8 V308.0 Z" fill="#2a78d6"><title>2023-08 — cve : 2 479</title></path>
+<path d="M202.3,308.0 V284.9 Q202.3,280.9 206.3,280.9 H208.1 Q212.1,280.9 212.1,284.9 V308.0 Z" fill="#2a78d6"><title>2023-09 — cve : 2 148</title></path>
+<path d="M219.2,308.0 V278.1 Q219.2,274.1 223.2,274.1 H225.0 Q229.0,274.1 229.0,278.1 V308.0 Z" fill="#2a78d6"><title>2023-10 — cve : 2 690</title></path>
+<path d="M236.0,308.0 V281.2 Q236.0,277.2 240.0,277.2 H241.8 Q245.8,277.2 245.8,281.2 V308.0 Z" fill="#2a78d6"><title>2023-11 — cve : 2 443</title></path>
+<path d="M252.9,308.0 V278.3 Q252.9,274.3 256.9,274.3 H258.7 Q262.7,274.3 262.7,278.3 V308.0 Z" fill="#2a78d6"><title>2023-12 — cve : 2 673</title></path>
+<path d="M269.7,308.0 V279.4 Q269.7,275.4 273.7,275.4 H275.5 Q279.5,275.4 279.5,279.4 V308.0 Z" fill="#2a78d6"><title>2024-01 — cve : 2 591</title></path>
+<path d="M286.6,308.0 V276.9 Q286.6,272.9 290.6,272.9 H292.4 Q296.4,272.9 296.4,276.9 V308.0 Z" fill="#2a78d6"><title>2024-02 — cve : 2 784</title></path>
+<path d="M303.4,308.0 V270.4 Q303.4,266.4 307.4,266.4 H309.2 Q313.2,266.4 313.2,270.4 V308.0 Z" fill="#2a78d6"><title>2024-03 — cve : 3 299</title></path>
+<path d="M320.3,308.0 V266.6 Q320.3,262.6 324.3,262.6 H326.1 Q330.1,262.6 330.1,266.6 V308.0 Z" fill="#2a78d6"><title>2024-04 — cve : 3 604</title></path>
+<path d="M337.1,308.0 V249.1 Q337.1,245.1 341.1,245.1 H342.9 Q346.9,245.1 346.9,249.1 V308.0 Z" fill="#2a78d6"><title>2024-05 — cve : 4 991</title></path>
+<path d="M354.0,308.0 V273.2 Q354.0,269.2 358.0,269.2 H359.8 Q363.8,269.2 363.8,273.2 V308.0 Z" fill="#2a78d6"><title>2024-06 — cve : 3 080</title></path>
+<path d="M370.8,308.0 V272.8 Q370.8,268.8 374.8,268.8 H376.6 Q380.6,268.8 380.6,272.8 V308.0 Z" fill="#2a78d6"><title>2024-07 — cve : 3 113</title></path>
+<path d="M387.7,308.0 V275.5 Q387.7,271.5 391.7,271.5 H393.5 Q397.5,271.5 397.5,275.5 V308.0 Z" fill="#2a78d6"><title>2024-08 — cve : 2 895</title></path>
+<path d="M404.5,308.0 V280.3 Q404.5,276.3 408.5,276.3 H410.3 Q414.3,276.3 414.3,280.3 V308.0 Z" fill="#2a78d6"><title>2024-09 — cve : 2 514</title></path>
+<path d="M421.4,308.0 V267.1 Q421.4,263.1 425.4,263.1 H427.2 Q431.2,263.1 431.2,267.1 V308.0 Z" fill="#2a78d6"><title>2024-10 — cve : 3 566</title></path>
+<path d="M438.3,308.0 V260.9 Q438.3,256.9 442.3,256.9 H444.0 Q448.0,256.9 448.0,260.9 V308.0 Z" fill="#2a78d6"><title>2024-11 — cve : 4 054</title></path>
+<path d="M455.1,308.0 V268.7 Q455.1,264.7 459.1,264.7 H460.9 Q464.9,264.7 464.9,268.7 V308.0 Z" fill="#2a78d6"><title>2024-12 — cve : 3 433</title></path>
+<path d="M472.0,308.0 V258.2 Q472.0,254.2 476.0,254.2 H477.7 Q481.7,254.2 481.7,258.2 V308.0 Z" fill="#2a78d6"><title>2025-01 — cve : 4 273</title></path>
+<path d="M488.8,308.0 V265.7 Q488.8,261.7 492.8,261.7 H494.6 Q498.6,261.7 498.6,265.7 V308.0 Z" fill="#2a78d6"><title>2025-02 — cve : 3 673</title></path>
+<path d="M505.7,308.0 V261.6 Q505.7,257.6 509.7,257.6 H511.5 Q515.5,257.6 515.5,261.6 V308.0 Z" fill="#2a78d6"><title>2025-03 — cve : 4 001</title></path>
+<path d="M522.5,308.0 V261.2 Q522.5,257.2 526.5,257.2 H528.3 Q532.3,257.2 532.3,261.2 V308.0 Z" fill="#2a78d6"><title>2025-04 — cve : 4 033</title></path>
+<path d="M539.4,308.0 V261.9 Q539.4,257.9 543.4,257.9 H545.2 Q549.2,257.9 549.2,261.9 V308.0 Z" fill="#2a78d6"><title>2025-05 — cve : 3 980</title></path>
+<path d="M556.2,308.0 V265.6 Q556.2,261.6 560.2,261.6 H562.0 Q566.0,261.6 566.0,265.6 V308.0 Z" fill="#2a78d6"><title>2025-06 — cve : 3 682</title></path>
+<path d="M573.1,308.0 V264.4 Q573.1,260.4 577.1,260.4 H578.9 Q582.9,260.4 582.9,264.4 V308.0 Z" fill="#2a78d6"><title>2025-07 — cve : 3 774</title></path>
+<path d="M589.9,308.0 V266.3 Q589.9,262.3 593.9,262.3 H595.7 Q599.7,262.3 599.7,266.3 V308.0 Z" fill="#2a78d6"><title>2025-08 — cve : 3 629</title></path>
+<path d="M606.8,308.0 V257.6 Q606.8,253.6 610.8,253.6 H612.6 Q616.6,253.6 616.6,257.6 V308.0 Z" fill="#2a78d6"><title>2025-09 — cve : 4 319</title></path>
+<path d="M623.6,308.0 V258.1 Q623.6,254.1 627.6,254.1 H629.4 Q633.4,254.1 633.4,258.1 V308.0 Z" fill="#2a78d6"><title>2025-10 — cve : 4 274</title></path>
+<path d="M640.5,308.0 V274.0 Q640.5,270.0 644.5,270.0 H646.3 Q650.3,270.0 650.3,274.0 V308.0 Z" fill="#2a78d6"><title>2025-11 — cve : 3 019</title></path>
+<path d="M657.3,308.0 V242.8 Q657.3,238.8 661.3,238.8 H663.1 Q667.1,238.8 667.1,242.8 V308.0 Z" fill="#2a78d6"><title>2025-12 — cve : 5 493</title></path>
+<path d="M674.2,308.0 V257.8 Q674.2,253.8 678.2,253.8 H680.0 Q684.0,253.8 684.0,257.8 V308.0 Z" fill="#2a78d6"><title>2026-01 — cve : 4 302</title></path>
+<path d="M691.0,308.0 V253.8 Q691.0,249.8 695.0,249.8 H696.8 Q700.8,249.8 700.8,253.8 V308.0 Z" fill="#2a78d6"><title>2026-02 — cve : 4 616</title></path>
+<path d="M707.9,308.0 V233.4 Q707.9,229.4 711.9,229.4 H713.7 Q717.7,229.4 717.7,233.4 V308.0 Z" fill="#2a78d6"><title>2026-03 — cve : 6 236</title></path>
+<path d="M724.7,308.0 V238.8 Q724.7,234.8 728.7,234.8 H730.5 Q734.5,234.8 734.5,238.8 V308.0 Z" fill="#2a78d6"><title>2026-04 — cve : 5 813</title></path>
+<path d="M741.6,308.0 V224.6 Q741.6,220.6 745.6,220.6 H747.4 Q751.4,220.6 751.4,224.6 V308.0 Z" fill="#2a78d6"><title>2026-05 — cve : 6 933</title></path>
+<path d="M758.4,308.0 V211.8 Q758.4,207.8 762.4,207.8 H764.2 Q768.2,207.8 768.2,211.8 V308.0 Z" fill="#2a78d6"><title>2026-06 — cve : 7 949</title></path>
+<path d="M775.3,308.0 V189.0 Q775.3,185.0 779.3,185.0 H781.1 Q785.1,185.0 785.1,189.0 V308.0 Z" fill="#2a78d6"><title>2026-07 — cve : 9 760</title></path>
+<path d="M792.1,308.0 V157.6 Q792.1,153.6 796.1,153.6 H797.9 Q801.9,153.6 801.9,157.6 V308.0 Z" fill="#2a78d6"><title>2026-08 — cve : 12 257</title></path>
+<path d="M809.0,308.0 V123.9 Q809.0,119.9 813.0,119.9 H814.8 Q818.8,119.9 818.8,123.9 V308.0 Z" fill="#2a78d6"><title>2026-09 — cve : 14 927</title></path>
+<path d="M825.8,308.0 V97.2 Q825.8,93.2 829.8,93.2 H831.6 Q835.6,93.2 835.6,97.2 V308.0 Z" fill="#2a78d6"><title>2026-10 — cve : 17 049</title></path>
+<path d="M842.7,308.0 V122.8 Q842.7,118.8 846.7,118.8 H848.5 Q852.5,118.8 852.5,122.8 V308.0 Z" fill="#2a78d6"><title>2026-11 — cve : 15 012</title></path>
+<line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#52514e" stroke-width="1"/>
+</svg>

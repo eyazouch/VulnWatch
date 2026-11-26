@@ -66,6 +66,7 @@ class Settings:
     sources: dict = field(repr=False)
     quality: dict = field(repr=False)
     gold: dict = field(repr=False, default_factory=dict)
+    catalog: dict = field(repr=False, default_factory=dict)
 
 
 @lru_cache(maxsize=1)
@@ -91,6 +92,8 @@ def get_settings() -> Settings:
         quality = tomllib.load(fh)
     with open(CONFIG_DIR / "gold.toml", "rb") as fh:
         gold = tomllib.load(fh)
+    with open(CONFIG_DIR / "catalog.toml", "rb") as fh:
+        catalog = tomllib.load(fh)
     return Settings(
         s3=s3,
         lake_root=_env("VW_LAKE_ROOT", f"s3://{s3.bucket}").rstrip("/"),
@@ -101,4 +104,5 @@ def get_settings() -> Settings:
         sources=sources,
         quality=quality,
         gold=gold,
+        catalog=catalog,
     )

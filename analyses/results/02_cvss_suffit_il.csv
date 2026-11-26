@@ -1,0 +1,7 @@
+﻿gravite;cve;exploitees;pct_exploitees;pct_epss_10;part_des_exploitees
+CRITICAL;21507;320;1.49;2.58;41.7
+HIGH;80046;334;0.42;0.39;43.5
+MEDIUM;95148;106;0.11;0.18;13.8
+LOW;8523;4;0.05;0.04;0.5
+NONE;113;0;0.0;0.0;0.0
+SANS SCORE;16438;3;0.02;0.28;0.4

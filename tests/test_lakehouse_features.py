@@ -116,6 +116,54 @@ def test_erasure_refuses_short_names(full_lake):
         erasure.erase("Doe", settings=full_lake)
 
 
+def test_catalog_is_generated_from_delta_metadata(full_lake, tmp_path):
+    from vulnwatch.meta import catalog
+
+    n_tables, n_cols, undocumented = catalog.run(full_lake, doc_path=tmp_path / "catalogue.md")
+    assert n_tables >= 15 and n_cols > 150
+    assert undocumented == 0                       # toutes les colonnes ont une description
+    tables = {t["table_name"]: t for t in lake.open_table(
+        lake.table_uri("meta", "catalog_tables", full_lake), full_lake).to_pyarrow_dataset().to_table().to_pylist()}
+    pp = tables["gold.patch_priority"]
+    assert pp["partition_columns"] == ["snapshot_date"] and pp["rows"] == 3
+    assert "silver.epss_daily" in pp["upstream"]                       # d'après le lignage
+    cols = [c for c in lake.open_table(lake.table_uri("meta", "catalog_columns", full_lake), full_lake)
+            .to_pyarrow_dataset().to_table().to_pylist() if c["table_name"] == "silver.cve"]
+    title = next(c for c in cols if c["column_name"] == "title")
+    assert title["description"] and title["null_pct"] == 0.0          # NULL % depuis les statistiques
+    assert "gold.patch_priority" in (tmp_path / "catalogue.md").read_text(encoding="utf-8")
+
+
+def test_undocumented_column_is_flagged(full_lake, tmp_path):
+    from vulnwatch.meta import catalog
+
+    cat = {**full_lake.catalog, "columns": {k: v for k, v in full_lake.catalog["columns"].items()
+                                            if k != "epss_band"}}
+    s = dataclasses.replace(full_lake, catalog=cat)
+    tables, _ = catalog.build(s)
+    flagged = {t["table_name"]: t["undocumented_columns"] for t in tables.to_pylist()}
+    assert flagged["silver.epss_daily"] == ["epss_band"]
+
+
+def test_analysis_scenarios_run_on_gold_only(full_lake, tmp_path):
+    from vulnwatch import analysis
+    from vulnwatch.analysis.scenarios import SCENARIOS
+
+    assert 6 <= len(SCENARIOS) <= 8
+    assert sum(1 for sc in SCENARIOS if sc.lakehouse) >= 2
+    for sc in SCENARIOS:                                       # seule la couche gold est lue
+        for q in sc.queries:
+            assert "silver" not in q.sql and "bronze" not in q.sql
+    report = tmp_path / "analyses.md"
+    done = analysis.run(full_lake, results_dir=tmp_path / "res", report_path=report)
+    assert [d["scenario"].number for d in done] == [sc.number for sc in SCENARIOS]
+    top = done[0]["results"][0]
+    assert top["rows"][0][1] == "CVE-2026-0003"                 # la seule faille dans KEV → rang 1
+    assert (tmp_path / "res" / "01_top_correctifs_1.csv").exists()
+    assert "<svg" in (tmp_path / "res" / "02_cvss_suffit_il.svg").read_text(encoding="utf-8")
+    assert "Interprétation" in report.read_text(encoding="utf-8")
+
+
 def test_check_constraint_and_atomicity(full_lake):
     s = full_lake
     uri = lake.table_uri("gold", "patch_priority", s)

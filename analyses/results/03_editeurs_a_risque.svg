@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="100%" style="max-width:900px;height:auto" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Les 15 éditeurs au risque cumulé le plus élevé (dernier jour)">
+<rect width="900" height="400" fill="#fcfcfb"/>
+<text x="64" y="24" font-size="16" font-weight="600" fill="#0b0b0b">Les 15 éditeurs au risque cumulé le plus élevé (dernier jour)</text>
+<text x="64" y="44" font-size="12" fill="#52514e">risque cumulé</text>
+<line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="312.0" font-size="11" fill="#52514e" text-anchor="end">0</text>
+<line x1="64" x2="856" y1="245.0" y2="245.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="249.0" font-size="11" fill="#52514e" text-anchor="end">5 000</text>
+<line x1="64" x2="856" y1="182.0" y2="182.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="186.0" font-size="11" fill="#52514e" text-anchor="end">10 000</text>
+<line x1="64" x2="856" y1="119.0" y2="119.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="123.0" font-size="11" fill="#52514e" text-anchor="end">15 000</text>
+<line x1="64" x2="856" y1="56.0" y2="56.0" stroke="#e4e3df" stroke-width="1"/>
+<text x="56" y="60.0" font-size="11" fill="#52514e" text-anchor="end">20 000</text>
+<text x="90.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 90.4 324)">Microsoft</text>
+<text x="143.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 143.2 324)">Google</text>
+<text x="196.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 196.0 324)">Linux</text>
+<text x="248.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 248.8 324)">Apple</text>
+<text x="301.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 301.6 324)">Ivanti</text>
+<text x="354.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 354.4 324)">Cisco</text>
+<text x="407.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 407.2 324)">Apache Software…</text>
+<text x="460.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 460.0 324)">Adobe</text>
+<text x="512.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 512.8 324)">D-Link</text>
+<text x="565.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 565.6 324)">Fortinet</text>
+<text x="618.4" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 618.4 324)">Oracle Corporat…</text>
+<text x="671.2" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 671.2 324)">IBM</text>
+<text x="724.0" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 724.0 324)">Citrix</text>
+<text x="776.8" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 776.8 324)">Tenda</text>
+<text x="829.6" y="324" font-size="11" fill="#52514e" text-anchor="end" transform="rotate(-45 829.6 324)">Red Hat</text>
+<path d="M76.4,308.0 V123.7 Q76.4,119.7 80.4,119.7 H100.4 Q104.4,119.7 104.4,123.7 V308.0 Z" fill="#2a78d6"><title>Microsoft — risque : 14947,75</title></path>
+<path d="M129.2,308.0 V247.0 Q129.2,243.0 133.2,243.0 H153.2 Q157.2,243.0 157.2,247.0 V308.0 Z" fill="#2a78d6"><title>Google — risque : 5158,99</title></path>
+<path d="M182.0,308.0 V249.9 Q182.0,245.9 186.0,245.9 H206.0 Q210.0,245.9 210.0,249.9 V308.0 Z" fill="#2a78d6"><title>Linux — risque : 4928,42</title></path>
+<path d="M234.8,308.0 V256.6 Q234.8,252.6 238.8,252.6 H258.8 Q262.8,252.6 262.8,256.6 V308.0 Z" fill="#2a78d6"><title>Apple — risque : 4395,06</title></path>
+<path d="M287.6,308.0 V265.9 Q287.6,261.9 291.6,261.9 H311.6 Q315.6,261.9 315.6,265.9 V308.0 Z" fill="#2a78d6"><title>Ivanti — risque : 3657,17</title></path>
+<path d="M340.4,308.0 V266.3 Q340.4,262.3 344.4,262.3 H364.4 Q368.4,262.3 368.4,266.3 V308.0 Z" fill="#2a78d6"><title>Cisco — risque : 3623,97</title></path>
+<path d="M393.2,308.0 V269.7 Q393.2,265.7 397.2,265.7 H417.2 Q421.2,265.7 421.2,269.7 V308.0 Z" fill="#2a78d6"><title>Apache Software Foundation — risque : 3359,49</title></path>
+<path d="M446.0,308.0 V272.5 Q446.0,268.5 450.0,268.5 H470.0 Q474.0,268.5 474.0,272.5 V308.0 Z" fill="#2a78d6"><title>Adobe — risque : 3132,69</title></path>
+<path d="M498.8,308.0 V277.4 Q498.8,273.4 502.8,273.4 H522.8 Q526.8,273.4 526.8,277.4 V308.0 Z" fill="#2a78d6"><title>D-Link — risque : 2748,35</title></path>
+<path d="M551.6,308.0 V280.4 Q551.6,276.4 555.6,276.4 H575.6 Q579.6,276.4 579.6,280.4 V308.0 Z" fill="#2a78d6"><title>Fortinet — risque : 2506,02</title></path>
+<path d="M604.4,308.0 V280.4 Q604.4,276.4 608.4,276.4 H628.4 Q632.4,276.4 632.4,280.4 V308.0 Z" fill="#2a78d6"><title>Oracle Corporation — risque : 2505,29</title></path>
+<path d="M657.2,308.0 V292.6 Q657.2,288.6 661.2,288.6 H681.2 Q685.2,288.6 685.2,292.6 V308.0 Z" fill="#2a78d6"><title>IBM — risque : 1539,25</title></path>
+<path d="M710.0,308.0 V294.6 Q710.0,290.6 714.0,290.6 H734.0 Q738.0,290.6 738.0,294.6 V308.0 Z" fill="#2a78d6"><title>Citrix — risque : 1382,65</title></path>
+<path d="M762.8,308.0 V295.9 Q762.8,291.9 766.8,291.9 H786.8 Q790.8,291.9 790.8,295.9 V308.0 Z" fill="#2a78d6"><title>Tenda — risque : 1281,31</title></path>
+<path d="M815.6,308.0 V296.5 Q815.6,292.5 819.6,292.5 H839.6 Q843.6,292.5 843.6,296.5 V308.0 Z" fill="#2a78d6"><title>Red Hat — risque : 1232,76</title></path>
+<line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#52514e" stroke-width="1"/>
+</svg>
