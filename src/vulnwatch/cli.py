@@ -1,4 +1,4 @@
-"""Ligne de commande VulnWatch (lancée par `python pipeline.py ...`)."""
+﻿"""Ligne de commande VulnWatch (lancée par `python pipeline.py ...`)."""
 
 from __future__ import annotations
 
@@ -89,31 +89,60 @@ def cmd_tables(args: argparse.Namespace) -> int:
     from vulnwatch.storage import duckdb_connect
 
     con = duckdb_connect()
-    print(f"{'table':<22} {'version':>7} {'lots':>5} {'lignes':>11} {'fichiers':>8}  colonnes")
-    for layer, name in [("bronze", "raw_cve"), ("bronze", "raw_epss"), ("bronze", "raw_kev"),
-                        ("meta", "lineage_log")]:
+    print(f"{'table':<26} {'version':>7} {'lignes':>11} {'fichiers':>8} {'colonnes':>8}")
+    for layer, name in ALL_TABLES:
         uri = lake.table_uri(layer, name)
         dt = lake.open_table(uri)
         if dt is None:
-            print(f"{layer + '.' + name:<22} {'—':>7}")
+            print(f"{layer + '.' + name:<26} {'—':>7}")
             continue
-        rows = con.execute(f"SELECT count(*) FROM delta_scan('{uri}')").fetchone()[0]
-        batches = len(lake.partition_values(uri, "_batch_id"))
-        cols = [f.name for f in dt.schema().fields]
-        print(f"{layer + '.' + name:<22} {dt.version():>7} {batches or '-':>5} {rows:>11} "
-              f"{len(dt.file_uris()):>8}  {len(cols)}")
+        rows = con.execute(f"SELECT count(*) FROM delta_scan('{uri}')").fetchall()[0][0]
+        print(f"{layer + '.' + name:<26} {dt.version():>7} {rows:>11} "
+              f"{len(dt.file_uris()):>8} {len(dt.schema().fields):>8}")
+    return 0
+
+
+ALL_TABLES = [
+    ("bronze", "raw_cve"), ("bronze", "raw_epss"), ("bronze", "raw_kev"),
+    ("silver", "cve"), ("silver", "cve_cvss"), ("silver", "cve_products"), ("silver", "cve_cwe"),
+    ("silver", "epss_daily"), ("silver", "kev"), ("silver", "dim_vendor"), ("silver", "dim_cwe"),
+    ("silver", "quarantine"),
+    ("meta", "batch_registry"), ("meta", "quality_log"), ("meta", "lineage_log"),
+]
+
+
+def cmd_silver(args: argparse.Namespace) -> int:
+    from vulnwatch import silver
+
+    t0 = time.perf_counter()
+    results = silver.run(args.source, rebuild_first=getattr(args, "rebuild", False))
+    for name, res in results.items():
+        if name == "dims":
+            for dim, rows, v in res:
+                print(f"  silver.{dim:<12} {rows:>8} lignes (recalculée, version {v})")
+            continue
+        done = [r for r in res if r["status"] == "done"]
+        blocked = [r for r in res if r["status"] == "blocked"]
+        print(f"  silver ← raw_{name:<5} {len(done):>3} lot(s) traité(s), {len(blocked)} bloqué(s), "
+              f"{sum(r.get('quarantined', 0) for r in res):>6} ligne(s) en quarantaine")
+        for r in blocked:
+            print(f"    LOT BLOQUÉ : {r['batch']} (voir meta.quality_log)")
+    if not any(results.values()):
+        print("  rien à faire : tous les lots bronze sont déjà traités")
+    log.info("[silver] durée %.1f s", time.perf_counter() - t0)
     return 0
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    """Pipeline complet en une commande : vérifications → atterrissage → bronze.
-    Silver, gold et meta s'ajouteront ici au fil des étapes du projet."""
+    """Pipeline complet en une commande : vérifications → atterrissage → bronze → silver.
+    Gold et le catalogue s'ajouteront ici au fil des étapes du projet."""
     if cmd_check(args) != 0:
         return 1
     args.source = "all"
-    if cmd_ingest(args) != 0:
-        return 1
-    return cmd_bronze(args)
+    for step in (cmd_ingest, cmd_bronze, cmd_silver):
+        if step(args) != 0:
+            return 1
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -151,6 +180,12 @@ def build_parser() -> argparse.ArgumentParser:
     br.add_argument("source", nargs="?", default="all", choices=["all", "cve", "epss", "kev"])
     br.add_argument("--force", action="store_true", help="réécrire les lots déjà présents")
     br.set_defaults(func=cmd_bronze)
+
+    sv = sub.add_parser("silver", help="bronze → silver (lots nouveaux seulement)")
+    sv.add_argument("source", nargs="?", default="all", choices=["all", "cve", "epss", "kev", "dims"])
+    sv.add_argument("--rebuild", action="store_true",
+                    help="tout retraiter (après un changement de règles qualité)")
+    sv.set_defaults(func=cmd_silver)
 
     sub.add_parser("tables", help="inventaire des tables Delta").set_defaults(func=cmd_tables)
 

@@ -16,9 +16,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 import pyarrow as pa
-from deltalake import write_deltalake
 
-from vulnwatch.lake import storage_options, table_uri
+from vulnwatch.lake import table_uri
 from vulnwatch.settings import Settings, get_settings
 
 RUN_ID = uuid.uuid4().hex[:12]   # un identifiant par lancement du pipeline
@@ -57,6 +56,6 @@ def record(entries: list[LineageEntry], settings: Settings | None = None) -> Non
     s = settings or get_settings()
     now = datetime.now(timezone.utc)
     rows = [{**e.__dict__, "run_id": RUN_ID, "recorded_at": now} for e in entries]
-    uri = table_uri("meta", "lineage_log", s)
-    write_deltalake(uri, pa.Table.from_pylist(rows, schema=SCHEMA), mode="append",
-                    storage_options=storage_options(uri, s))
+    from vulnwatch.lake import append_rows
+
+    append_rows(table_uri("meta", "lineage_log", s), pa.Table.from_pylist(rows, schema=SCHEMA), s)

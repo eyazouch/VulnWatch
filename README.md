@@ -1,4 +1,4 @@
-# VulnWatch — Cyber Threat Intelligence Lakehouse
+﻿# VulnWatch — Cyber Threat Intelligence Lakehouse
 
 > **Problématique.** Comment l'équipe sécurité (SOC) d'une organisation peut-elle
 > prioriser les correctifs à appliquer à partir des vulnérabilités publiées, de façon
@@ -180,6 +180,76 @@ Pourquoi garder le JSON entier dans `raw_cve` : les fiches sont très imbriquée
 | `raw_epss` | 38 | 39 | 14 315 541 | de 67 159 lignes/jour (2021) à 413 377 (2026) ; 4 modèles : aucun (2021), v2022.01.01, v2023.03.01, v2025.03.14, v2026.06.15 |
 | `raw_kev` | 0 | 1 | 1 805 | 362 failles liées à des rançongiciels ; ajouts du 03/11/2021 au 25/11/2026 |
 
+## Couche silver
+
+Les tables sont dans `s3://lakehouse/silver/`, et le traitement est **incrémental**. Seuls les lots bronze absents de `meta.batch_registry` sont traités, dans l'ordre chronologique. Le registre est écrit en dernier pour chaque lot : un lot interrompu est donc repris au lancement suivant (cela a été vérifié après une vraie coupure).
+
+| Table | Clé | Écriture | Contenu |
+|---|---|---|---|
+| `cve` | `cve_id` | **MERGE** (mise à jour si `date_updated` plus récente) | une ligne par CVE ; score CVSS retenu, gravité, présence de CVSS v4, CWE, crédits, mois de publication, délai réservation → publication |
+| `cve_cvss` | `cve_id`, `provider`, `cvss_version` | MERGE (remplace les mesures d'une fiche corrigée) | toutes les mesures CVSS (v2 à v4), de l'émetteur (`cna`) ou de tiers (CISA-ADP, Red Hat…) |
+| `cve_products` | `cve_id`, `vendor`, `product` | MERGE | produits touchés, avec un `vendor_key` normalisé |
+| `cve_cwe` | `cve_id`, `cwe_id` | MERGE | types de faiblesse |
+| `epss_daily` | `cve_id`, `score_date` | **overwrite + prédicat** sur la partition du jour | score EPSS quotidien, classe de risque `epss_band` |
+| `kev` | `cve_id` | MERGE | catalogue CISA, `remediation_days`, `ransomware_known` |
+| `dim_vendor` | `vendor_sk` | recalcul complet | **dimension de référence** des éditeurs (« Microsoft », « microsoft » et « Microsoft  » regroupés) |
+| `dim_cwe` | `cwe_sk` | recalcul complet | dimension de référence des CWE, avec leur libellé |
+| `quarantine` | — | ajout | lignes rejetées : règle violée et ligne complète en JSON |
+
+**Les points exigés par l'énoncé :**
+- **Identifiant technique :**
+  - `cve_sk`, `vendor_sk` et `cwe_sk` sont des entiers 64 bits dérivés de la clé métier (md5 tronqué) ;
+  - ils sont stables d'un lancement à l'autre ;
+  - la même CVE a le même `cve_sk` dans toutes les tables, sans table de correspondance.
+- **Dédoublonnage :**
+  - une fiche par `cve_id` dans un lot (la plus récente) ;
+  - un score EPSS par CVE et par jour ;
+  - les deltas CVE étant cumulatifs, une fiche inchangée n'est **pas** réécrite : seules les nouvelles fiches et les fiches corrigées passent au MERGE.
+- **Règles qualité :** 12 règles dans `config/quality_rules.toml` (voir ci-dessous).
+- **Colonnes dérivées :** `cvss_severity`, `has_cvss_v4`, `published_month`, `days_reserved_to_published`, `epss_band`, `remediation_days`, `ransomware_known`, `vendor_key`.
+- **Atomicité :** un MERGE remplace les lignes filles d'une fiche corrigée en une seule transaction (insertion, mise à jour et suppression). Une ligne disparue de la fiche corrigée est supprimée.
+
+**Fonctionnement des règles qualité.** Chaque règle est une condition SQL. Une condition fausse **ou NULL** est une violation, et la ligne part en quarantaine. Une règle `block` qui dépasse son seuil (5 % par défaut) **refuse le lot entier** : rien n'est écrit en silver, et le lot sera retenté au lancement suivant. Chaque règle évaluée laisse une ligne dans `meta.quality_log`.
+
+**Taux de rejet constatés le 26/11/2026 :**
+- 11 règles sur 12 ne trouvent aucune anomalie.
+- La règle `cvss_severity_matches_score` met **20 mesures CVSS sur 275 430** en quarantaine (0,007 %) : leur gravité déclarée contredit le barème CVSS. Par exemple, CVE-2025-22372 a un score v4 de 9,3 mais est déclarée « HIGH » au lieu de « CRITICAL ».
+- Ces mesures sont contrôlées **avant** le choix du score principal d'une fiche : une mesure en quarantaine ne peut pas le devenir.
+
+**Volumes (26/11/2026) :**
+
+| Table | Lignes | Constats |
+|---|---|---|
+| `cve` | 226 947 | autant que de CVE distinctes en bronze ; 815 ajoutées ou corrigées par les 8 deltas (cumul des MERGE : 467 insertions de CVE nouvelles, 367 mises à jour de fiches corrigées) |
+| `cve_cvss` | 274 970 | score retenu : v3.1 pour 66 %, **v4.0 pour 22 %**, aucun score pour 10 % |
+| `cve_products` | 397 690 | — |
+| `cve_cwe` | 178 118 | 69 % des fiches ont au moins une CWE |
+| `epss_daily` | 14 315 541 | 39 jours, 0 doublon |
+| `kev` | 1 805 | **767** concernent des CVE publiées depuis 2023 |
+| `dim_vendor` | 23 167 | Linux 18 811 CVE, Microsoft 8 977 (dont 391 dans KEV) |
+| `dim_cwe` | 767 | — |
+
+Côté ressources, sur ce portable :
+- le retraitement complet des CVE (base + 8 deltas) prend 60 s ;
+- **le pic de mémoire est de 2,0 Go**, avec DuckDB limité à 2 Go (réglable par `VW_DUCKDB_MEMORY`).
+
+Commandes :
+
+```powershell
+python pipeline.py silver                 # lots nouveaux seulement
+python pipeline.py silver cve --rebuild   # tout retraiter (après un changement de règles)
+```
+
+### Performance : ce qu'on a appris
+
+Au premier passage silver, Windows a refusé de nouvelles connexions (erreur 10048). 15 348 connexions vers SeaweedFS étaient en attente de fermeture. La cause : chaque ouverture d'une table Delta relisait tout son journal (un fichier JSON par version) avec un nouveau client HTTP. Or les tables meta reçoivent une écriture par lot.
+
+Deux corrections dans `lake.py` :
+- **chaque table est ouverte une seule fois** par processus, puis rafraîchie de façon incrémentale ;
+- **un point de reprise (checkpoint) est écrit toutes les 10 versions** (`delta.checkpointInterval = 10`).
+
+Résultat : au plus 601 connexions en même temps, au lieu de plus de 15 000.
+
 ## Avancement
 
 | Étape | État |
@@ -187,10 +257,10 @@ Pourquoi garder le JSON entier dans `raw_cve` : les fiches sont très imbriquée
 | Structure, docker-compose (healthcheck), requirements figés, vérification des versions | fait |
 | Ingestion vers l'atterrissage (CVE, EPSS, KEV) + manifestes + idempotence + tests | fait |
 | Bronze (`raw_*`, `_batch_id`, `schema_mode="merge"`) + journal de lignage | fait |
-| Silver (MERGE, règles qualité en config, quarantaine, suivi des lots) | à faire |
+| Silver (MERGE, 12 règles qualité en config, quarantaine, suivi des lots, dimensions) | fait |
 | Gold (recalcul par partition) | à faire |
-| Meta : lignage | fait (bronze) |
-| Meta : qualité, catalogue, registre RGPD | à faire |
+| Meta : lignage, journal qualité, registre des lots | fait |
+| Meta : catalogue, registre RGPD | à faire |
 | Les 6 démos | à faire |
 
 ## Structure du dépôt
@@ -209,6 +279,8 @@ VulnWatch/
 │   ├── lake.py              adresses des tables Delta, écriture d'un lot (une transaction)
 │   ├── landing/             common.py (HTTP, manifestes), cve.py, epss.py, kev.py
 │   ├── bronze/              common.py (colonnes techniques, idempotence), cve.py, epss.py, kev.py
+│   ├── silver/              common.py (registre, identifiants), cve.py, epss.py, kev.py, dims.py
+│   ├── quality.py           moteur de règles, quarantaine, journal qualité
 │   └── meta/                lineage.py (journal de lignage)
 ├── tests/                   pytest (sans Docker : tables Delta écrites dans un dossier temporaire)
 ├── demos/                   les 6 démonstrations (à venir)

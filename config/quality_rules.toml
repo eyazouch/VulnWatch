@@ -6,7 +6,9 @@
 #                      le lot entier est refusé (rien n'est écrit en silver).
 # severity = "warn"  : la ligne part en quarantaine, le lot continue.
 #
-# (Utilisé à partir de l'étape silver ; la zone d'atterrissage ne filtre rien.)
+# Une condition indéterminée (NULL) compte comme une violation.
+# block_threshold_pct peut être précisé règle par règle (sinon : [defaults]).
+# Tables visées : cve, cve_cvss, epss_daily, kev (colonnes de la couche silver).
 
 [defaults]
 block_threshold_pct = 5.0
@@ -26,6 +28,13 @@ check = "state IN ('PUBLISHED', 'REJECTED')"
 description = "État de la fiche connu"
 
 [[rule]]
+name = "cve_published_has_date"
+table = "cve"
+severity = "warn"
+check = "state <> 'PUBLISHED' OR date_published IS NOT NULL"
+description = "Une fiche PUBLISHED a une date de publication"
+
+[[rule]]
 name = "cve_dates_coherent"
 table = "cve"
 severity = "warn"
@@ -40,6 +49,27 @@ check = "base_score BETWEEN 0 AND 10"
 description = "Score CVSS entre 0 et 10"
 
 [[rule]]
+name = "cvss_severity_matches_score"
+table = "cve_cvss"
+severity = "warn"
+check = "base_severity IS NULL OR cvss_version = '2.0' OR base_severity = severity_of(base_score)"
+description = "La gravité déclarée correspond au score (barème CVSS v3/v4 : 9-10 CRITICAL, 7-8.9 HIGH, 4-6.9 MEDIUM, 0.1-3.9 LOW, 0 NONE). Constaté le 26/11/2026 : 20 mesures sur 274 990 en écart."
+
+[[rule]]
+name = "cvss_version_known"
+table = "cve_cvss"
+severity = "warn"
+check = "cvss_version IN ('2.0', '3.0', '3.1', '4.0')"
+description = "Version CVSS connue"
+
+[[rule]]
+name = "epss_cve_id_format"
+table = "epss_daily"
+severity = "block"
+check = "regexp_full_match(cve_id, 'CVE-\\d{4}-\\d{4,}')"
+description = "Identifiant CVE valide dans le fichier EPSS"
+
+[[rule]]
 name = "epss_probability_range"
 table = "epss_daily"
 severity = "block"
@@ -52,6 +82,13 @@ table = "epss_daily"
 severity = "warn"
 check = "percentile IS NULL OR percentile BETWEEN 0 AND 1"
 description = "Percentile EPSS entre 0 et 1 (absent avant 2022)"
+
+[[rule]]
+name = "kev_cve_id_format"
+table = "kev"
+severity = "block"
+check = "regexp_full_match(cve_id, 'CVE-\\d{4}-\\d{4,}')"
+description = "Identifiant CVE valide dans le catalogue KEV"
 
 [[rule]]
 name = "kev_due_after_added"
