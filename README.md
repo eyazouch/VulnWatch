@@ -24,7 +24,7 @@ historisé et auditable.
 | SeaweedFS | 4.48 (`chrislusf/seaweedfs:4.48`, mode `mini`) | stockage objet S3 sur `localhost:8333`, bucket `lakehouse` |
 | deltalake (delta-rs) | 1.6.6 | tables Delta (ACID, MERGE, time travel, VACUUM, OPTIMIZE) |
 | DuckDB | 2.0.0 | moteur SQL (lecture Delta via `delta_scan`) |
-| PyArrow | 26.0.1 | format mémoire + accès S3 de la zone d'atterrissage |
+| PyArrow | 26.0.1 | format mémoire (échange entre Delta et DuckDB) |
 | Python | 3.11 à 3.13 | — |
 
 Pas de Java ni de Spark. Le tout tient sur un portable de 8 Go (SeaweedFS est limité à 1 Go).
@@ -33,19 +33,21 @@ Les versions sont **vérifiées au démarrage** : le pipeline refuse de tourner 
 ## Architecture
 
 ```
- Sources                Atterrissage            Bronze              Silver                    Gold
- ───────                ────────────            ──────              ──────                    ────
- CVE (zip GitHub) ──┐   landing/cve/…           raw_cve        ┌──> cve (MERGE)          gold_patch_priority
- EPSS (csv.gz)    ──┼─> landing/epss/…    ──>   raw_epss  ──>  ├──> cve_cvss             gold_vendor_risk
- KEV (json)       ──┘   landing/kev/…           raw_kev        ├──> cve_products    ──>  gold_cve_trend_monthly
-                        + manifestes            (_batch_id,    ├──> epss_daily           gold_epss_drift
-                                                 _source_file, ├──> dim_vendor, dim_cwe
-                                                 _ingested_at) └──> quarantaine
-                                                               
- Meta : journal qualité · journal de lignage · catalogue auto · registre des effacements (RGPD)
+                     ┌ disque ────────────┐   ┌ SeaweedFS : s3://lakehouse/ (tables Delta) ───────────────────────┐
+ Sources             │ Atterrissage       │   │ Bronze           Silver                    Gold                    │
+ ───────             │ data/landing/      │   │ ──────           ──────                    ────                    │
+ CVE (zip GitHub) ─┐ │ cve/…              │   │ raw_cve     ┌──> cve (MERGE)          gold_patch_priority          │
+ EPSS (csv.gz)   ──┼>│ epss/…             │──>│ raw_epss ──>├──> cve_cvss        ──>  gold_vendor_risk             │
+ KEV (json)      ──┘ │ kev/…              │   │ raw_kev     ├──> cve_products         gold_cve_trend_monthly       │
+                     │ _manifests/…       │   │ (_batch_id, ├──> epss_daily           gold_epss_drift              │
+                     └────────────────────┘   │ _source_    ├──> dim_vendor, dim_cwe                               │
+                                              │  file, …)   └──> quarantaine                                       │
+                                              │ Meta : journal qualité · lignage · catalogue · registre effacements │
+                                              └──────────────────────────────────────────────────────────────────────┘
 ```
 
-Tout est stocké dans `s3://lakehouse/` (SeaweedFS).
+Comme sur le schéma de l'énoncé, les **fichiers bruts** restent **sur disque**
+(`data/landing/`, jamais versionné), et **toutes les tables Delta** sont dans SeaweedFS.
 
 ## Installation
 
@@ -82,7 +84,7 @@ python pipeline.py check
     Empreinte vérifiée identique à Docker Hub le 26/11/2026 :
     `sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d`.
 - **Le moteur Docker reste bloqué sur « starting ».** Redémarrer le PC a suffi.
-- **Fichiers dans le navigateur :** http://localhost:8888/buckets/lakehouse/
+- **Tables Delta dans le navigateur :** http://localhost:8888/buckets/lakehouse/
 
 ## Utilisation
 
@@ -102,8 +104,10 @@ ignoré (voir *Idempotence*). `--force` ré-atterrit malgré tout.
 
 ## Zone d'atterrissage
 
+Sur disque, dans `data/landing/` (réglable par `VW_LANDING_DIR` dans `.env`) :
+
 ```
-s3://lakehouse/landing/
+data/landing/
 ├── cve/baseline/date=2026-11-25/part-00000.ndjson.gz …   base complète filtrée
 ├── cve/delta/date=2026-11-25/hour=2200Z/part-00000.ndjson.gz
 ├── epss/date=2025-03-17/epss_scores-2025-03-17.csv.gz     fichier d'origine, intact

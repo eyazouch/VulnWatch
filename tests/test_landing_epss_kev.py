@@ -53,7 +53,8 @@ def test_epss_landing_is_idempotent(local_zone, monkeypatch):
     monkeypatch.setattr(epss, "download", fake)
     first = epss.land_day(local_zone, "2025-03-17")
     assert first is not None
-    assert first.objects[0].key == "landing/epss/date=2025-03-17/epss_scores-2025-03-17.csv.gz"
+    assert first.objects[0].key == "epss/date=2025-03-17/epss_scores-2025-03-17.csv.gz"
+    assert local_zone.path(first.objects[0].key).is_file()
     assert first.extra["format"]["model_version"] == "v2025.03.14"
 
     assert epss.land_day(local_zone, "2025-03-17") is None     # 2e passage : rien

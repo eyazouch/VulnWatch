@@ -41,5 +41,17 @@ def test_manifest_written_last_and_listed(local_zone: LandingZone, tmp_path):
     assert local_zone.is_landed("kev/2026-11-25")
     listed = local_zone.list_manifests("kev")
     assert [x.logical_key for x in listed] == ["kev/2026-11-25"]
-    assert listed[0].objects[0].key == "landing/kev/date=2026-11-25/x.json"
+    assert listed[0].objects[0].key == "kev/date=2026-11-25/x.json"
     assert listed[0].objects[0].records == 1
+    # sur disque, hors du stockage objet, et sans fichier .part résiduel
+    landed = local_zone.path("kev/date=2026-11-25/x.json")
+    assert landed.read_text(encoding="utf-8") == '{"a": 1}'
+    assert not list(local_zone.root.rglob("*.part"))
+
+
+def test_default_landing_dir_is_on_disk_in_project():
+    from vulnwatch.settings import PROJECT_ROOT, get_settings
+
+    s = get_settings()
+    assert s.landing_dir.is_relative_to(PROJECT_ROOT) or s.landing_dir.is_absolute()
+    assert not str(s.landing_dir).startswith("s3:")

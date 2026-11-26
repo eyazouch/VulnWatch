@@ -58,6 +58,7 @@ class S3Settings:
 @dataclass(frozen=True)
 class Settings:
     s3: S3Settings
+    landing_dir: Path
     cache_dir: Path
     log_level: str
     http_retries: int
@@ -76,15 +77,19 @@ def get_settings() -> Settings:
         access_key=_env("S3_ACCESS_KEY", "vulnwatch"),
         secret_key=_env("S3_SECRET_KEY", "vulnwatch-secret"),
     )
-    cache = Path(_env("VW_CACHE_DIR", ".cache"))
-    if not cache.is_absolute():
-        cache = PROJECT_ROOT / cache
+    def project_path(value: str) -> Path:
+        p = Path(value)
+        return p if p.is_absolute() else PROJECT_ROOT / p
+
+    cache = project_path(_env("VW_CACHE_DIR", ".cache"))
+    landing = project_path(_env("VW_LANDING_DIR", "data/landing"))
     with open(CONFIG_DIR / "sources.toml", "rb") as fh:
         sources = tomllib.load(fh)
     with open(CONFIG_DIR / "quality_rules.toml", "rb") as fh:
         quality = tomllib.load(fh)
     return Settings(
         s3=s3,
+        landing_dir=landing,
         cache_dir=cache,
         log_level=_env("VW_LOG_LEVEL", "INFO").upper(),
         http_retries=int(_env("VW_HTTP_RETRIES", "4")),

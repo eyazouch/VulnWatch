@@ -2,7 +2,9 @@
 
 - Téléchargement HTTP en flux (sans tout charger en mémoire), avec reprises
   et calcul du sha256 à la volée.
-- Dépôt des fichiers dans s3://<bucket>/landing/...
+- Dépôt des fichiers dans la zone d'atterrissage, sur disque (data/landing/ par défaut),
+  hors du stockage objet : les tables Delta (bronze, silver, gold, meta) vont dans
+  SeaweedFS, les fichiers bruts restent sur le disque, comme sur le schéma de l'énoncé.
 - Manifeste JSON par « unité logique » atterrie (un jour EPSS, un instantané KEV,
   une base CVE, un delta CVE) : c'est lui qui rend l'atterrissage idempotent.
 """
@@ -19,13 +21,10 @@ import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
-
-import pyarrow.fs as pafs
+from pathlib import Path, PurePosixPath
 
 from vulnwatch import __version__
 from vulnwatch.settings import Settings, get_settings
-from vulnwatch.storage import ensure_bucket, s3_filesystem
 
 log = logging.getLogger(__name__)
 
@@ -197,49 +196,48 @@ class Manifest:
 
 
 class LandingZone:
-    """Écrit dans s3://<bucket>/landing/... et tient les manifestes."""
+    """Zone d'atterrissage : fichiers bruts SUR DISQUE (hors du stockage objet),
+    comme sur le schéma d'architecture de l'énoncé. Par défaut data/landing/.
 
-    def __init__(self, settings: Settings | None = None, fs: pafs.FileSystem | None = None):
+    Les clés (LandedObject.key) sont relatives à la racine, au format POSIX
+    (ex. « epss/date=2025-03-17/epss_scores-2025-03-17.csv.gz ») : le manifeste
+    reste valable si le dossier du projet est déplacé ou cloné ailleurs.
+    """
+
+    def __init__(self, settings: Settings | None = None, root: Path | None = None):
         self.settings = settings or get_settings()
-        cfg = self.settings.sources["landing"]
-        self.prefix = cfg["prefix"].strip("/")
-        self.manifest_prefix = cfg["manifest_prefix"].strip("/")
-        self.bucket = self.settings.s3.bucket
-        if fs is None:
-            ensure_bucket(self.settings)
-            fs = s3_filesystem(self.settings)
-        self.fs = fs
+        self.root = Path(root or self.settings.landing_dir)
+        self.manifest_dir = self.root / self.settings.sources["landing"]["manifest_dir"]
+        self.root.mkdir(parents=True, exist_ok=True)
 
     # -- chemins -------------------------------------------------------------
-    def object_path(self, relative_key: str) -> str:
-        return f"{self.bucket}/{self.prefix}/{relative_key.lstrip('/')}"
+    def path(self, key: str) -> Path:
+        """Chemin local d'une clé (utilisé par la couche bronze)."""
+        return self.root / PurePosixPath(key.lstrip("/"))
 
-    def manifest_path(self, logical_key: str) -> str:
+    def manifest_path(self, logical_key: str) -> Path:
         safe = logical_key.strip("/").replace(":", "")
-        return f"{self.bucket}/{self.manifest_prefix}/{safe}.json"
+        return self.manifest_dir / PurePosixPath(f"{safe}.json")
 
     # -- idempotence ---------------------------------------------------------
     def get_manifest(self, logical_key: str) -> Manifest | None:
         path = self.manifest_path(logical_key)
-        if self.fs.get_file_info(path).type == pafs.FileType.NotFound:
+        if not path.is_file():
             return None
-        with self.fs.open_input_stream(path) as fh:
-            return Manifest.from_json(fh.read().decode("utf-8"))
+        return Manifest.from_json(path.read_text(encoding="utf-8"))
 
     def is_landed(self, logical_key: str) -> bool:
         return self.get_manifest(logical_key) is not None
 
     # -- écriture ------------------------------------------------------------
     def put_file(self, local: Path, relative_key: str, records: int | None = None) -> LandedObject:
-        path = self.object_path(relative_key)
-        parent = path.rsplit("/", 1)[0]
-        self.fs.create_dir(parent, recursive=True)
-        with open(local, "rb") as src, self.fs.open_output_stream(path) as dst:
-            shutil.copyfileobj(src, dst, CHUNK)
+        key = relative_key.strip("/")
+        dest = self.path(key)
+        _atomic_copy(local, dest)
         return LandedObject(
-            key=path.split("/", 1)[1],
-            sha256=sha256_file(local),
-            bytes=local.stat().st_size,
+            key=key,
+            sha256=sha256_file(dest),
+            bytes=dest.stat().st_size,
             records=records,
         )
 
@@ -248,19 +246,27 @@ class LandingZone:
         manifeste et sera donc refait au prochain lancement."""
         manifest.landed_at = utc_now()
         path = self.manifest_path(manifest.logical_key)
-        self.fs.create_dir(path.rsplit("/", 1)[0], recursive=True)
-        with self.fs.open_output_stream(path) as dst:
-            dst.write(manifest.to_json().encode("utf-8"))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".json.part")
+        tmp.write_text(manifest.to_json(), encoding="utf-8")
+        tmp.replace(path)
         return manifest
 
     def list_manifests(self, source: str | None = None) -> list[Manifest]:
-        base = f"{self.bucket}/{self.manifest_prefix}"
-        if source:
-            base = f"{base}/{source}"
-        selector = pafs.FileSelector(base, recursive=True, allow_not_found=True)
-        out: list[Manifest] = []
-        for info in self.fs.get_file_info(selector):
-            if info.type == pafs.FileType.File and info.path.endswith(".json"):
-                with self.fs.open_input_stream(info.path) as fh:
-                    out.append(Manifest.from_json(fh.read().decode("utf-8")))
+        base = self.manifest_dir / source if source else self.manifest_dir
+        if not base.is_dir():
+            return []
+        out = [Manifest.from_json(p.read_text(encoding="utf-8"))
+               for p in base.rglob("*.json")]
         return sorted(out, key=lambda m: m.logical_key)
+
+
+def _atomic_copy(src: Path, dest: Path) -> None:
+    """Copie via un fichier .part puis renommage : jamais de fichier à moitié écrit."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if src.resolve() == dest.resolve():
+        return
+    tmp = dest.with_name(dest.name + ".part")
+    with open(src, "rb") as fi, open(tmp, "wb") as fo:
+        shutil.copyfileobj(fi, fo, CHUNK)
+    tmp.replace(dest)

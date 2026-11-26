@@ -2,10 +2,10 @@
 # Format TOML : lu par tomllib (bibliothèque standard), aucune dépendance en plus.
 
 [landing]
-# Préfixe de la zone d'atterrissage dans le bucket.
-prefix = "landing"
-# Préfixe des manifestes (un JSON par fichier atterri : URL, sha256, taille, date).
-manifest_prefix = "landing/_manifests"
+# La zone d'atterrissage est SUR DISQUE (dossier VW_LANDING_DIR du .env, par défaut
+# data/landing), hors du stockage objet, comme sur le schéma de l'énoncé.
+# Sous-dossier des manifestes (un JSON par unité atterrie : URL, sha256, taille, date).
+manifest_dir = "_manifests"
 
 # ---------------------------------------------------------------------------
 # 1. CVE List V5 (CVEProject/cvelistV5)
