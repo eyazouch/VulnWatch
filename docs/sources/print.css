@@ -1,0 +1,41 @@
+/* Mise en page impression commune aux documents PDF de VulnWatch (Edge --print-to-pdf). */
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --ink: #1b1f2a; --muted: #5b6270; --accent: #1c5cab; --soft: #eef3fa; --line: #d6dbe3;
+        --code: #f4f5f7; --warn: #fff4e0; --warn-line: #e3a008; --ok: #e9f6ec; --ok-line: #2e8b57; }
+* { box-sizing: border-box; }
+html { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10.4pt; color: var(--ink);
+       line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #fff; }
+h1 { font-size: 21pt; margin: 0 0 4pt; color: var(--accent); }
+h2 { font-size: 13.5pt; margin: 16pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid var(--accent);
+     break-after: avoid; }
+h3 { font-size: 11pt; margin: 11pt 0 4pt; break-after: avoid; }
+p { margin: 4pt 0 6pt; }
+ul, ol { margin: 4pt 0 6pt; padding-left: 18pt; }
+li { margin: 1.5pt 0; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.2pt; background: var(--code);
+       padding: 0 2.5pt; border-radius: 2pt; }
+pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.9pt; background: var(--code);
+      border: 0.6pt solid var(--line); border-radius: 3pt; padding: 5pt 7pt; margin: 3pt 0 6pt;
+      white-space: pre-wrap; word-break: break-word; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9.4pt; break-inside: auto; }
+th, td { border: 0.6pt solid var(--line); padding: 3pt 5pt; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+tr { break-inside: avoid; }
+.sub { color: var(--muted); font-size: 11pt; margin: 0 0 10pt; }
+.meta { color: var(--muted); font-size: 9pt; }
+.box { border-left: 3pt solid var(--accent); background: var(--soft); padding: 5pt 8pt; margin: 6pt 0;
+       break-inside: avoid; }
+.warn { border-left-color: var(--warn-line); background: var(--warn); }
+.ok { border-left-color: var(--ok-line); background: var(--ok); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt; break-inside: avoid; }
+.two > div > .os { font-weight: 600; font-size: 8.8pt; color: var(--muted); margin: 2pt 0 1pt; }
+.step { display: inline-block; min-width: 15pt; height: 15pt; line-height: 15pt; text-align: center;
+        background: var(--accent); color: #fff; border-radius: 8pt; font-size: 9pt; margin-right: 4pt; }
+.pb { break-before: page; }
+.small { font-size: 9pt; }
+.cover { border-bottom: 2pt solid var(--accent); padding-bottom: 8pt; margin-bottom: 8pt; }
+.diagram { font-family: Consolas, monospace; font-size: 8.6pt; background: #fbfcfe; border: 0.6pt solid var(--line);
+           padding: 6pt; white-space: pre; break-inside: avoid; line-height: 1.3; }
+.qa dt { font-weight: 600; margin-top: 6pt; }
+.qa dd { margin: 2pt 0 4pt 12pt; }

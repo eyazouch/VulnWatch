@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>VulnWatch — Document d'installation</title>
+<link rel="stylesheet" href="print.css">
+</head>
+<body>
+
+<div class="cover">
+  <h1>VulnWatch — Document d'installation</h1>
+  <p class="sub">Cyber Threat Intelligence Lakehouse · Projet Data Lakehouse I3 Data Engineering · rendu le 15/12/2026</p>
+  <p class="meta">Ce document permet de reproduire l'environnement complet sur un autre ordinateur, sans aide.
+  Toutes les commandes se copient telles quelles. Configuration testée le 26/11/2026 sous Windows 11.</p>
+</div>
+
+<div class="box">
+<b>En résumé :</b> on démarre un stockage objet compatible S3 (SeaweedFS, dans Docker), on installe un
+environnement Python aux versions figées, puis <code>python pipeline.py run</code> télécharge les données
+publiques et construit tout le lakehouse en une commande. Aucun compte cloud n'est nécessaire.
+</div>
+
+<h2>1. Prérequis</h2>
+<h3>Matériel</h3>
+<table>
+  <tr><th>Élément</th><th>Minimum</th><th>Pourquoi</th></tr>
+  <tr><td>Mémoire vive</td><td>8 Go</td><td>SeaweedFS est limité à 2 Go ; le pipeline monte au plus à 3 Go (DuckDB bridé à 2 Go).
+      Fermer les applications lourdes pendant le premier lancement.</td></tr>
+  <tr><td>Disque libre</td><td>10 Go</td><td>Mesuré : image Docker 0,7 Go, données SeaweedFS 3,2 Go, zone d'atterrissage 0,2 Go,
+      environnement Python 0,3 Go, cache de téléchargement jusqu'à 0,7 Go. La marge couvre les versions Delta conservées.</td></tr>
+  <tr><td>Réseau</td><td>Accès Internet</td><td>Premier lancement : environ 800 Mo à télécharger (base CVE de 674 Mo, 39 fichiers EPSS, catalogue KEV).</td></tr>
+</table>
+
+<h3>Logiciels (versions exactes)</h3>
+<table>
+  <tr><th>Logiciel</th><th>Version utilisée</th><th>Remarque</th></tr>
+  <tr><td>Système</td><td>Windows 11 (10.0.26300)</td><td>Linux et macOS : mêmes étapes, commandes de la colonne de droite.</td></tr>
+  <tr><td>Docker Desktop (ou Docker Engine)</td><td>Engine 28.0.4, Compose v2.34.0</td><td>Toute version récente avec <code>docker compose</code> convient.</td></tr>
+  <tr><td>Image SeaweedFS</td><td><code>chrislusf/seaweedfs:4.48</code></td><td>Imposée par le sujet ; téléchargée automatiquement.</td></tr>
+  <tr><td>Python</td><td>3.13.0</td><td>Toute version de 3.11 à 3.13 ; vérifiée au démarrage.</td></tr>
+  <tr><td>Git</td><td>2.46</td><td>Pour récupérer le dépôt.</td></tr>
+</table>
+<p>Bibliothèques Python, figées dans <code>requirements.txt</code> et <b>vérifiées au démarrage</b> (le pipeline refuse de tourner si l'une diffère) :</p>
+<table class="small">
+  <tr><th>Bibliothèque</th><th>Version</th><th>Rôle</th></tr>
+  <tr><td>deltalake (delta-rs)</td><td>1.6.6</td><td>Tables Delta : transactions, versions, MERGE, VACUUM, OPTIMIZE</td></tr>
+  <tr><td>duckdb</td><td>2.0.0</td><td>Moteur SQL ; extensions <code>httpfs</code> et <code>delta</code> téléchargées au premier usage</td></tr>
+  <tr><td>pyarrow</td><td>26.0.1</td><td>Format colonne en mémoire, échange entre Delta et DuckDB</td></tr>
+  <tr><td>tzdata, pytz</td><td>2026.6</td><td>Fuseaux horaires (requis sous Windows pour les dates UTC)</td></tr>
+  <tr><td>pytest</td><td>9.2.0</td><td>Tests automatiques</td></tr>
+</table>
+
+<h2>2. Récupérer le projet</h2>
+<p>Le dépôt est privé : demander l'accès au binôme, puis :</p>
+<pre>git clone &lt;adresse-du-dépôt&gt; VulnWatch
+cd VulnWatch</pre>
+
+<h2>3. Démarrer le stockage objet (SeaweedFS)</h2>
+<p><span class="step">1</span>Lancer <b>Docker Desktop</b> et attendre que son icône indique « Engine running ».</p>
+<p><span class="step">2</span>Créer le fichier de configuration local, puis démarrer le conteneur :</p>
+<div class="two">
+  <div><div class="os">Windows (PowerShell)</div>
+<pre>Copy-Item .env.example .env
+docker compose up -d</pre></div>
+  <div><div class="os">Linux / macOS (terminal)</div>
+<pre>cp .env.example .env
+docker compose up -d</pre></div>
+</div>
+<p><span class="step">3</span>Attendre environ 30 secondes, puis vérifier que la colonne STATUS indique <code>(healthy)</code> :</p>
+<pre>docker compose ps</pre>
+<div class="box ok small">Le bucket <code>lakehouse</code> est créé automatiquement. Les ports ne sont ouverts que sur
+<code>127.0.0.1</code> (la machine elle-même) : SeaweedFS n'est pas joignable depuis le réseau local.
+Interface web de navigation : <code>http://127.0.0.1:8888/buckets/lakehouse/</code>.</div>
+
+<h2>4. Installer l'environnement Python</h2>
+<div class="two">
+  <div><div class="os">Windows (PowerShell)</div>
+<pre>py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt</pre></div>
+  <div><div class="os">Linux / macOS (terminal)</div>
+<pre>python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</pre></div>
+</div>
+<p class="small">Sous Windows, si PowerShell refuse d'activer l'environnement (« l'exécution de scripts est désactivée ») :
+<code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, puis relancer la ligne d'activation.
+Les commandes suivantes supposent l'environnement activé (le nom <code>(.venv)</code> apparaît devant l'invite).</p>
+
+<h2>5. Vérifier l'installation</h2>
+<pre>python pipeline.py check</pre>
+<p>Résultat attendu (5 lignes <b>OK</b>) :</p>
+<pre>  OK  python     attendu 3.11–3.13  trouvé 3.13.0
+  OK  deltalake  attendu 1.6.6      trouvé 1.6.6
+  OK  duckdb     attendu 2.0.0      trouvé 2.0.0
+  OK  pyarrow    attendu 26.0.1     trouvé 26.0.1
+  OK  seaweedfs  S3 OK sur http://127.0.0.1:8333, bucket « lakehouse »
+Tout est prêt.</pre>
+<p>Les tests automatiques (sans Docker, sur un lakehouse temporaire) doivent tous passer :</p>
+<pre>python -m pytest</pre>
+<p class="small">Attendu : <code>70 passed</code>. Au tout premier lancement, DuckDB télécharge ses extensions (Internet requis).</p>
+
+<h2>6. Construire le lakehouse (une seule commande)</h2>
+<pre>python pipeline.py run</pre>
+<p>Enchaînement automatique : vérifications → téléchargement des 3 sources vers la zone d'atterrissage
+(<code>data/landing/</code>) → bronze → silver → gold → catalogue.</p>
+<table class="small">
+  <tr><th>Lancement</th><th>Durée constatée</th><th>Ce qui se passe</th></tr>
+  <tr><td>Premier</td><td>15 à 25 min (selon la connexion)</td><td>Téléchargement de la base CVE (674 Mo, environ 8 min), de 39 jours EPSS et de KEV ; construction de toutes les tables.</td></tr>
+  <tr><td>Suivants</td><td>environ 1 min 15</td><td>Seuls les nouveaux lots (deltas CVE horaires, jour EPSS du jour) sont téléchargés et traités ; le reste est reconnu et ignoré.</td></tr>
+</table>
+<p>Vérifier le résultat :</p>
+<pre>python pipeline.py tables
+python pipeline.py landing-status</pre>
+<p class="small">Attendu notamment : <code>silver.cve</code> ≈ 227 000 lignes, <code>silver.epss_daily</code> ≈ 14,3 millions,
+<code>gold.patch_priority</code> ≈ 6,9 millions (les chiffres augmentent avec les données du jour).</p>
+
+<h2>7. Démonstrations, analyses, catalogue</h2>
+<table>
+  <tr><th>Commande</th><th>Effet</th><th>Sortie</th></tr>
+  <tr><td><code>python pipeline.py demo 0</code></td><td>Les 6 démonstrations lakehouse, dans l'ordre sûr (la n° 3, RGPD, en dernier)</td><td><code>docs/demos/*.md</code></td></tr>
+  <tr><td><code>python pipeline.py demo 2</code></td><td>Une seule démonstration (1 à 6)</td><td>idem</td></tr>
+  <tr><td><code>python pipeline.py analyses</code></td><td>Les 8 scénarios d'analyse (couche gold)</td><td><code>analyses/results/</code>, <code>docs/analyses.md</code></td></tr>
+  <tr><td><code>python pipeline.py catalog</code></td><td>Catalogue des tables généré automatiquement</td><td><code>docs/catalogue.md</code></td></tr>
+  <tr><td><code>python pipeline.py erase --name "Prénom Nom" --vacuum</code></td><td>Effacement RGPD d'un nom dans toutes les couches</td><td><code>meta.erasure_register</code></td></tr>
+</table>
+<div class="box warn small"><b>Attention :</b> la démonstration n° 3 et la commande <code>erase --vacuum</code> suppriment
+physiquement les anciennes versions des tables touchées (VACUUM sans délai). Le voyage dans le temps vers ces versions
+n'est ensuite plus possible : c'est voulu (droit à l'effacement).</div>
+
+<h2>8. Arrêter, reprendre, repartir de zéro</h2>
+<table class="small">
+  <tr><th>Besoin</th><th>Commande (identique sous Windows, Linux, macOS)</th></tr>
+  <tr><td>Arrêter SeaweedFS (les données sont conservées)</td><td><code>docker compose down</code></td></tr>
+  <tr><td>Reprendre</td><td><code>docker compose up -d</code> puis <code>python pipeline.py run</code></td></tr>
+  <tr><td>Recalculer silver après un changement de règles qualité</td><td><code>python pipeline.py silver cve --rebuild</code></td></tr>
+  <tr><td>Recalculer toute la couche gold</td><td><code>python pipeline.py gold --rebuild</code></td></tr>
+  <tr><td>Tout effacer (tables Delta) — irréversible</td><td><code>docker compose down -v</code></td></tr>
+</table>
+<p class="small">Pour effacer aussi les fichiers téléchargés : supprimer les dossiers <code>data/</code> et <code>.cache/</code>
+(Windows : <code>Remove-Item -Recurse -Force data, .cache</code> ; Linux/macOS : <code>rm -rf data .cache</code>).</p>
+
+<h2>9. Paramètres (fichier <code>.env</code>)</h2>
+<table class="small">
+  <tr><th>Variable</th><th>Défaut</th><th>Rôle</th></tr>
+  <tr><td><code>S3_ENDPOINT</code></td><td><code>127.0.0.1</code></td><td>Adresse de SeaweedFS. <b>Ne pas mettre <code>localhost</code></b> (voir dépannage).</td></tr>
+  <tr><td><code>S3_PORT</code></td><td>8333</td><td>Port de l'API S3</td></tr>
+  <tr><td><code>S3_ACCESS_KEY</code> / <code>S3_SECRET_KEY</code></td><td>vulnwatch / vulnwatch-secret</td><td>Identifiants S3 (à changer pour un usage réel)</td></tr>
+  <tr><td><code>VW_LANDING_DIR</code></td><td><code>data/landing</code></td><td>Zone d'atterrissage (fichiers bruts, sur disque)</td></tr>
+  <tr><td><code>VW_DUCKDB_MEMORY</code></td><td>2GB</td><td>Mémoire maximale de DuckDB</td></tr>
+</table>
+<p class="small">Les paramètres métier sont dans <code>config/</code> : sources et dates (<code>sources.toml</code>), règles qualité
+(<code>quality_rules.toml</code>), score de priorité (<code>gold.toml</code>), dictionnaire de données (<code>catalog.toml</code>).</p>
+
+<h2>10. Dépannage</h2>
+<table class="small">
+  <tr><th>Symptôme</th><th>Cause</th><th>Solution</th></tr>
+  <tr><td><code>docker compose up</code> : « 401 Unauthorized » sur <code>auth.docker.io</code></td>
+      <td>Docker Desktop est connecté à un compte Docker Hub dont la session a expiré (il l'envoie même pour une image publique).</td>
+      <td>Se déconnecter puis se reconnecter dans Docker Desktop. Ou passer par le miroir officiel :<br>
+      <code>docker pull mirror.gcr.io/chrislusf/seaweedfs:4.48</code><br>
+      <code>docker tag mirror.gcr.io/chrislusf/seaweedfs:4.48 chrislusf/seaweedfs:4.48</code><br>
+      <code>docker compose up -d --pull never</code></td></tr>
+  <tr><td>Docker : « cannot find the file specified » / moteur bloqué sur « starting »</td>
+      <td>Docker Desktop n'est pas (encore) démarré.</td><td>Attendre « Engine running » ; si bloqué, redémarrer l'ordinateur.</td></tr>
+  <tr><td>Traitements très lents, erreurs « Timeout » vers le port 8333</td>
+      <td>Sous Windows, <code>localhost</code> passe d'abord par IPv6 (<code>::1</code>), que Docker Desktop relaie mal.</td>
+      <td>Vérifier <code>S3_ENDPOINT=127.0.0.1</code> dans <code>.env</code>.</td></tr>
+  <tr><td>SeaweedFS redémarre pendant un gros calcul (<code>docker inspect</code> montre <code>OOMKilled</code>)</td>
+      <td>Manque de mémoire du conteneur.</td><td>Garder <code>mem_limit: 2g</code> dans <code>docker-compose.yml</code> ; fermer les applications lourdes.</td></tr>
+  <tr><td>Erreur Windows 10048 (« une seule utilisation de chaque adresse de socket »)</td>
+      <td>Trop de connexions ouvertes (version ancienne du code).</td><td>Récupérer la dernière version du dépôt (<code>git pull</code>).</td></tr>
+  <tr><td><code>check</code> : « Versions non conformes »</td><td>Environnement Python incomplet ou autre version.</td>
+      <td>Activer <code>.venv</code> et relancer <code>pip install -r requirements.txt</code>.</td></tr>
+  <tr><td>« zoneinfo module or pytz package must be installed »</td><td>Base des fuseaux horaires absente (Windows).</td>
+      <td>Installer <code>requirements.txt</code> (contient <code>tzdata</code> et <code>pytz</code>).</td></tr>
+  <tr><td>Un jour EPSS « pas (encore) publié, ignoré »</td><td>Normal : le fichier du jour paraît en cours de journée.</td><td>Rien à faire ; il sera pris au lancement suivant.</td></tr>
+</table>
+
+<h2>Annexe — sans Docker</h2>
+<p class="small">Le sujet indique que le même serveur s'installe aussi par <code>pip install seaweedfs-bin==4.48</code>.
+<b>Cette voie n'a pas été testée par l'équipe</b> (Docker a suffi). Principe : lancer
+<code>weed mini -dir=./seaweed-data -bucket=lakehouse</code> avec les variables <code>AWS_ACCESS_KEY_ID</code> et
+<code>AWS_SECRET_ACCESS_KEY</code> égales à celles du fichier <code>.env</code>, puis reprendre à l'étape 4.</p>
+
+</body>
+</html>
