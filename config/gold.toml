@@ -1,0 +1,31 @@
+# VulnWatch — paramètres de la couche gold (lus par src/vulnwatch/gold/).
+# Tout ce qui oriente une décision de correctif est ici, lisible et modifiable,
+# plutôt que caché dans le code.
+
+[priority]
+# Jours EPSS pour lesquels on calcule un classement (une partition par jour).
+# 14/03/2025 : on couvre le changement de modèle EPSS v4 du 17/03/2025.
+start_date = "2025-03-14"
+
+# Score de priorité (0 à 100) = 100 × gravité × probabilité d'exploitation
+#   gravité       = score CVSS / 10 (CVSS absent : valeur ci-dessous, et le cas est signalé)
+#   probabilité   = 1 si la faille est déjà exploitée (CISA KEV), sinon l'EPSS du jour
+cvss_when_missing = 5.0
+
+# Niveaux de priorité (évalués dans l'ordre, le premier qui s'applique gagne)
+#   P1 : déjà exploitée (dans KEV à la date du classement)
+#   P2 : EPSS ≥ p2_min_epss ET CVSS ≥ p2_min_cvss
+#   P3 : EPSS ≥ p3_min_epss OU CVSS ≥ p3_min_cvss
+#   P4 : le reste
+p2_min_epss = 0.10
+p2_min_cvss = 7.0
+p3_min_epss = 0.01
+p3_min_cvss = 9.0
+
+# Délai de correction recommandé (jours) par niveau
+sla_days = { P1 = 7, P2 = 14, P3 = 30, P4 = 90 }
+
+[drift]
+# Une CVE entre dans gold_epss_drift si son EPSS a bougé d'au moins :
+min_abs_drift_1d = 0.01     # en un jour (1 point de pourcentage)
+min_abs_drift_7d = 0.05     # en 7 jours (5 points)

@@ -107,6 +107,8 @@ ALL_TABLES = [
     ("silver", "cve"), ("silver", "cve_cvss"), ("silver", "cve_products"), ("silver", "cve_cwe"),
     ("silver", "epss_daily"), ("silver", "kev"), ("silver", "dim_vendor"), ("silver", "dim_cwe"),
     ("silver", "quarantine"),
+    ("gold", "patch_priority"), ("gold", "vendor_risk"), ("gold", "cve_trend_monthly"),
+    ("gold", "epss_drift"),
     ("meta", "batch_registry"), ("meta", "quality_log"), ("meta", "lineage_log"),
 ]
 
@@ -133,13 +135,26 @@ def cmd_silver(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gold(args: argparse.Namespace) -> int:
+    from vulnwatch import gold
+
+    t0 = time.perf_counter()
+    results = gold.run(getattr(args, "which", "all"), rebuild_first=getattr(args, "rebuild", False))
+    for table, parts, rows, v in results:
+        print(f"  gold.{table:<18} {parts:>3} partition(s) recalculée(s), {rows:>9} lignes → version {v}")
+    if not results:
+        print("  gold à jour : aucune partition à recalculer")
+    log.info("[gold] durée %.1f s", time.perf_counter() - t0)
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
-    """Pipeline complet en une commande : vérifications → atterrissage → bronze → silver.
-    Gold et le catalogue s'ajouteront ici au fil des étapes du projet."""
+    """Pipeline complet en une commande :
+    vérifications → atterrissage → bronze → silver → gold."""
     if cmd_check(args) != 0:
         return 1
     args.source = "all"
-    for step in (cmd_ingest, cmd_bronze, cmd_silver):
+    for step in (cmd_ingest, cmd_bronze, cmd_silver, cmd_gold):
         if step(args) != 0:
             return 1
     return 0
@@ -186,6 +201,11 @@ def build_parser() -> argparse.ArgumentParser:
     sv.add_argument("--rebuild", action="store_true",
                     help="tout retraiter (après un changement de règles qualité)")
     sv.set_defaults(func=cmd_silver)
+
+    gd = sub.add_parser("gold", help="silver → gold (partitions nouvelles ou modifiées)")
+    gd.add_argument("which", nargs="?", default="all", choices=["all", "priority", "trend", "drift"])
+    gd.add_argument("--rebuild", action="store_true", help="tout recalculer depuis silver")
+    gd.set_defaults(func=cmd_gold)
 
     sub.add_parser("tables", help="inventaire des tables Delta").set_defaults(func=cmd_tables)
 

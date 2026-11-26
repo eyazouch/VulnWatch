@@ -21,13 +21,13 @@ historisé et auditable.
 
 | Composant | Version | Rôle |
 |---|---|---|
-| SeaweedFS | 4.48 (`chrislusf/seaweedfs:4.48`, mode `mini`) | stockage objet S3 sur `localhost:8333`, bucket `lakehouse` |
+| SeaweedFS | 4.48 (`chrislusf/seaweedfs:4.48`, mode `mini`) | stockage objet S3 sur `127.0.0.1:8333`, bucket `lakehouse` |
 | deltalake (delta-rs) | 1.6.6 | tables Delta (ACID, MERGE, time travel, VACUUM, OPTIMIZE) |
 | DuckDB | 2.0.0 | moteur SQL (lecture Delta via `delta_scan`) |
 | PyArrow | 26.0.1 | format mémoire (échange entre Delta et DuckDB) |
 | Python | 3.11 à 3.13 | — |
 
-Pas de Java ni de Spark. Le tout tient sur un portable de 8 Go (SeaweedFS est limité à 1 Go).
+Pas de Java ni de Spark. Le tout tient sur un portable de 8 Go : SeaweedFS est limité à 2 Go, et le pipeline monte au plus à 3 Go (DuckDB est bridé à 2 Go).
 Les versions sont **vérifiées au démarrage** : le pipeline refuse de tourner si l'une diffère.
 
 ## Architecture
@@ -84,7 +84,7 @@ python pipeline.py check
     Empreinte vérifiée identique à Docker Hub le 26/11/2026 :
     `sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d`.
 - **Le moteur Docker reste bloqué sur « starting ».** Redémarrer le PC a suffi.
-- **Tables Delta dans le navigateur :** http://localhost:8888/buckets/lakehouse/
+- **Tables Delta dans le navigateur :** http://127.0.0.1:8888/buckets/lakehouse/ (utiliser 127.0.0.1 et non localhost : voir *Incidents rencontrés*)
 
 ## Utilisation
 
@@ -250,6 +250,49 @@ Deux corrections dans `lake.py` :
 
 Résultat : au plus 601 connexions en même temps, au lieu de plus de 15 000.
 
+## Couche gold
+
+Quatre tables d'analyse dans `s3://lakehouse/gold/`. Elles sont **recalculées partition par partition** : une seule transaction `overwrite` + prédicat `IN (…)` réécrit les partitions concernées et ne touche pas aux autres.
+
+| Table | Partition | Une ligne = | Répond à |
+|---|---|---|---|
+| `patch_priority` | `snapshot_date` (jour EPSS) | une CVE publiée, un jour | « quoi corriger d'abord ? » : score 0-100, niveau P1 à P4, délai recommandé, rang du jour |
+| `vendor_risk` | `snapshot_date` | un éditeur, un jour | « chez quel éditeur concentrer l'effort ? » : failles, exploitées, rançongiciels, risque cumulé, rang |
+| `cve_trend_monthly` | `published_month` | un mois de publication | volume, gravité, adoption de CVSS v4, part exploitée, délai réservation → publication |
+| `epss_drift` | `snapshot_date` | une CVE dont l'EPSS a fortement bougé | alertes précoces ; signale un changement de modèle EPSS |
+
+**Score de priorité.** La formule et les seuils sont dans `config/gold.toml`, modifiables sans toucher au code :
+
+```
+score = 100 × (CVSS / 10) × probabilité        probabilité = 1 si la faille est dans KEV, sinon l'EPSS du jour
+P1 : déjà exploitée (KEV)    P2 : EPSS ≥ 10 % et CVSS ≥ 7    P3 : EPSS ≥ 1 % ou CVSS ≥ 9    P4 : le reste
+```
+
+Un classement daté ne voit que ce qu'on savait ce jour-là : les failles publiées avant cette date, et les entrées KEV ajoutées avant elle. On peut donc rejouer « pourquoi n'a-t-on pas corrigé X le 16/03 ? ».
+
+**Recalcul incrémental.** Le journal de lignage indique quelle version de chaque table silver a servi au dernier calcul.
+- Si une source **structurelle** a changé (`silver.cve`, `kev`, `cve_products`, `dim_vendor`), tous les jours sont recalculés.
+- Si seul un jour EPSS est nouveau ou retraité, seule sa partition est recalculée, avec J+1 et J+7 pour la dérive.
+- Pour la tendance, seuls les mois des fiches corrigées sont recalculés.
+- `pipeline.py gold --rebuild` recalcule tout.
+
+**Premiers résultats (26/11/2026) :**
+- **P1 :** 767 failles (dans KEV) ; **P2 :** 583 ; P3 : 41 525 ; P4 : 178 870.
+- **En tête du classement :** CVE-2024-3400 (Palo Alto Networks), CVE-2023-35082 (Ivanti), CVE-2023-46604 (Apache). Toutes ont un CVSS de 10, sont exploitées et sont liées à des rançongiciels.
+- **Le CVSS seul ne suffit pas :** parmi les 21 506 failles « CRITICAL », seules **1,5 %** sont exploitées (KEV) et 2,6 % ont un EPSS ≥ 10 %.
+- **Changement de modèle EPSS du 17/03/2025 :** ce jour-là, **58 289** failles ont bougé d'au moins 1 point, contre 82 la veille. Une partie des variations ne reflète donc pas la menace réelle.
+- **Éditeurs les plus à risque :** Microsoft (118 failles dans KEV, dont 22 liées à des rançongiciels), Google, Linux, Apple, Ivanti.
+
+**Volumes et durées.** `patch_priority` compte 6 946 797 lignes (37 jours) et `vendor_risk` 753 351. Le recalcul complet prend **29 à 47 s** et la relance 2 s, avec un pic de mémoire de 2,9 Go pour le pipeline et de 1,4 Go pour SeaweedFS.
+
+### Incidents rencontrés (utiles pour la partie « limites »)
+
+| Symptôme | Cause | Correction |
+|---|---|---|
+| Premier calcul gold en 13 min, puis délais d'attente dépassés | sous Windows, `localhost` se résout d'abord en IPv6 (`::1`), que Docker Desktop relaie mal | `S3_ENDPOINT=127.0.0.1`, ports publiés sur `127.0.0.1` seulement (c'est aussi plus sûr) |
+| SeaweedFS redémarre pendant l'écriture de `patch_priority` | tué par manque de mémoire (OOM, code 137) avec une limite de 1 Go | `mem_limit: 2g` et `GOMEMLIMIT=1536MiB` |
+| Une reprise aurait tout recalculé, ou rien pour `vendor_risk` | les valeurs de partition DATE revenaient en `datetime.date`, comparées à du texte | partitions toujours lues en texte ; `vendor_risk` traite aussi les jours qui lui manquent |
+
 ## Avancement
 
 | Étape | État |
@@ -258,7 +301,7 @@ Résultat : au plus 601 connexions en même temps, au lieu de plus de 15 000.
 | Ingestion vers l'atterrissage (CVE, EPSS, KEV) + manifestes + idempotence + tests | fait |
 | Bronze (`raw_*`, `_batch_id`, `schema_mode="merge"`) + journal de lignage | fait |
 | Silver (MERGE, 12 règles qualité en config, quarantaine, suivi des lots, dimensions) | fait |
-| Gold (recalcul par partition) | à faire |
+| Gold : 4 tables, recalcul par partition (overwrite + prédicat), score configurable | fait |
 | Meta : lignage, journal qualité, registre des lots | fait |
 | Meta : catalogue, registre RGPD | à faire |
 | Les 6 démos | à faire |
@@ -273,13 +316,15 @@ VulnWatch/
 ├── .env.example             paramètres (copier en .env)
 ├── config/
 │   ├── sources.toml         URL, dates EPSS, filtre CVE
-│   └── quality_rules.toml   règles qualité + seuil de blocage
+│   ├── quality_rules.toml   règles qualité + seuil de blocage
+│   └── gold.toml            score de priorité, niveaux P1-P4, seuils de dérive EPSS
 ├── src/vulnwatch/
 │   ├── cli.py  settings.py  versions.py  storage.py
 │   ├── lake.py              adresses des tables Delta, écriture d'un lot (une transaction)
 │   ├── landing/             common.py (HTTP, manifestes), cve.py, epss.py, kev.py
 │   ├── bronze/              common.py (colonnes techniques, idempotence), cve.py, epss.py, kev.py
 │   ├── silver/              common.py (registre, identifiants), cve.py, epss.py, kev.py, dims.py
+│   ├── gold/                common.py (partitions à recalculer), priority.py, trend.py, drift.py
 │   ├── quality.py           moteur de règles, quarantaine, journal qualité
 │   └── meta/                lineage.py (journal de lignage)
 ├── tests/                   pytest (sans Docker : tables Delta écrites dans un dossier temporaire)

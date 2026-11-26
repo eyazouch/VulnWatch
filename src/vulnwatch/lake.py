@@ -127,7 +127,9 @@ def partition_values(uri: str, column: str, settings: Settings | None = None) ->
     col = f"partition.{column}"
     if col not in actions.column_names:
         return set()
-    return {v for v in actions.column(col).to_pylist() if v is not None}
+    # toujours en texte (une partition DATE revient sous forme datetime.date) : les
+    # comparaisons avec des dates « AAAA-MM-JJ » fonctionnent alors sans surprise
+    return {str(v) for v in actions.column(col).to_pylist() if v is not None}
 
 
 def append_rows(uri: str, data: pa.Table, settings: Settings | None = None,
@@ -151,6 +153,17 @@ def overwrite_partition(uri: str, data: pa.Table, column: str, value: str,
                         ) -> int:
     """Remplace UNE partition (overwrite + prédicat) : rejouer un lot ne crée pas de doublon."""
     return _write(uri, data, settings, mode="overwrite", predicate=f"{column} = '{value}'",
+                  partition_by=[column], commit_properties=_props(commit_properties))
+
+
+def overwrite_partitions(uri: str, data, column: str, values: list[str],
+                         settings: Settings | None = None, commit_properties: dict | None = None
+                         ) -> int:
+    """Recalcule PLUSIEURS partitions en UNE transaction (overwrite + prédicat IN) :
+    les autres partitions de la table ne sont pas touchées. `data` peut être un flux
+    (RecordBatchReader) pour borner la mémoire."""
+    in_list = ", ".join(f"'{v}'" for v in values)
+    return _write(uri, data, settings, mode="overwrite", predicate=f"{column} IN ({in_list})",
                   partition_by=[column], commit_properties=_props(commit_properties))
 
 

@@ -65,13 +65,14 @@ class Settings:
     http_retries: int
     sources: dict = field(repr=False)
     quality: dict = field(repr=False)
+    gold: dict = field(repr=False, default_factory=dict)
 
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     load_dotenv(PROJECT_ROOT / ".env")
     s3 = S3Settings(
-        endpoint=_env("S3_ENDPOINT", "localhost"),
+        endpoint=_env("S3_ENDPOINT", "127.0.0.1"),
         port=int(_env("S3_PORT", "8333")),
         region=_env("S3_REGION", "us-east-1"),
         bucket=_env("S3_BUCKET", "lakehouse"),
@@ -88,6 +89,8 @@ def get_settings() -> Settings:
         sources = tomllib.load(fh)
     with open(CONFIG_DIR / "quality_rules.toml", "rb") as fh:
         quality = tomllib.load(fh)
+    with open(CONFIG_DIR / "gold.toml", "rb") as fh:
+        gold = tomllib.load(fh)
     return Settings(
         s3=s3,
         lake_root=_env("VW_LAKE_ROOT", f"s3://{s3.bucket}").rstrip("/"),
@@ -97,4 +100,5 @@ def get_settings() -> Settings:
         http_retries=int(_env("VW_HTTP_RETRIES", "4")),
         sources=sources,
         quality=quality,
+        gold=gold,
     )

@@ -28,11 +28,16 @@ services:
       # Identité S3 créée au premier démarrage (mêmes valeurs que dans .env).
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-vulnwatch}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-vulnwatch-secret}
+      # Go libère sa mémoire avant d'atteindre la limite du conteneur (voir mem_limit).
+      GOMEMLIMIT: 1536MiB
+    # Ports ouverts sur 127.0.0.1 seulement : SeaweedFS n'est pas joignable depuis le
+    # réseau local (pas d'authentification sur les interfaces web), et l'on évite
+    # l'adresse IPv6 ::1 que Docker Desktop relaie mal sous Windows.
     ports:
-      - "${S3_PORT:-8333}:8333"     # API S3 (seul port utilisé par le pipeline)
-      - "9333:9333"                 # interface master (diagnostic)
-      - "8888:8888"                 # interface filer (navigation dans les fichiers)
-      - "23646:23646"               # interface d'administration
+      - "127.0.0.1:${S3_PORT:-8333}:8333"   # API S3 (seul port utilisé par le pipeline)
+      - "127.0.0.1:9333:9333"               # interface master (diagnostic)
+      - "127.0.0.1:8888:8888"               # interface filer (navigation dans les fichiers)
+      - "127.0.0.1:23646:23646"             # interface d'administration
     volumes:
       - seaweed-data:/data
     healthcheck:
@@ -43,7 +48,10 @@ services:
       retries: 12
       start_period: 20s
     restart: unless-stopped
-    mem_limit: 1g
+    # 1 Go ne suffisait pas : SeaweedFS a été tué (OOM, code 137) pendant l'écriture des
+    # 6,9 millions de lignes de gold.patch_priority (26/11/2026). Budget sur 8 Go :
+    # SeaweedFS 2 Go + pipeline ≤ 3 Go + système.
+    mem_limit: 2g
 
 volumes:
   seaweed-data:
