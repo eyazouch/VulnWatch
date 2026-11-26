@@ -37,9 +37,14 @@ def last_build(con, target: str, settings: Settings | None = None) -> LastBuild:
     uri = lake.table_uri("meta", "lineage_log", settings)
     if lake.open_table(uri, settings) is None:
         return LastBuild(None, {})
+    tid = lineage.table_id(target, settings)
+    if tid is None:
+        return LastBuild(None, {})
+    # seulement les calculs de la table gold ACTUELLE (pas d'une table supprimée puis recréée)
     rows = con.execute(f"""
         SELECT source, arg_max(source_version, recorded_at), max(recorded_at)
         FROM delta_scan('{uri}') WHERE target_table = '{target}' AND source_kind = 'delta_table'
+          AND target_table_id = '{tid}'
         GROUP BY source""").fetchall()
     if not rows:
         return LastBuild(None, {})

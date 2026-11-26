@@ -110,6 +110,7 @@ ALL_TABLES = [
     ("gold", "patch_priority"), ("gold", "vendor_risk"), ("gold", "cve_trend_monthly"),
     ("gold", "epss_drift"),
     ("meta", "batch_registry"), ("meta", "quality_log"), ("meta", "lineage_log"),
+    ("meta", "erasure_register"),
 ]
 
 
@@ -145,6 +146,38 @@ def cmd_gold(args: argparse.Namespace) -> int:
     if not results:
         print("  gold à jour : aucune partition à recalculer")
     log.info("[gold] durée %.1f s", time.perf_counter() - t0)
+    return 0
+
+
+DEMOS = {1: "01_schema_evolution", 2: "02_merge_time_travel", 3: "03_gdpr_erasure",
+         4: "04_check_atomicity", 5: "05_history", 6: "06_optimize_zorder"}
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    """Lance une démo (ou toutes, dans l'ordre sûr : la 3 en dernier, à cause du VACUUM)."""
+    import runpy
+    from pathlib import Path
+
+    order = [1, 2, 4, 5, 6, 3] if args.number == 0 else [args.number]
+    folder = Path(__file__).resolve().parents[2] / "demos"
+    sys.path.insert(0, str(folder))
+    for n in order:
+        sys.argv = [f"{DEMOS[n]}.py"] + (args.extra or [])
+        runpy.run_path(str(folder / f"{DEMOS[n]}.py"), run_name="__main__")
+    return 0
+
+
+def cmd_erase(args: argparse.Namespace) -> int:
+    from vulnwatch.meta import erasure
+
+    res = erasure.erase(args.name, reason=args.reason)
+    print(f"  demande {res.request_id} : {sum(res.rows.values())} ligne(s) réécrite(s) dans "
+          f"{len(res.rows)} table(s), {res.landing_files} fichier(s) d'atterrissage, "
+          f"{res.cache_files} fichier(s) de cache supprimé(s)")
+    if args.vacuum:
+        print(f"  VACUUM : {erasure.vacuum(res)} fichier(s) supprimé(s) physiquement")
+    else:
+        print("  le nom reste lisible dans les anciennes versions : relancez avec --vacuum")
     return 0
 
 
@@ -206,6 +239,17 @@ def build_parser() -> argparse.ArgumentParser:
     gd.add_argument("which", nargs="?", default="all", choices=["all", "priority", "trend", "drift"])
     gd.add_argument("--rebuild", action="store_true", help="tout recalculer depuis silver")
     gd.set_defaults(func=cmd_gold)
+
+    dm = sub.add_parser("demo", help="démonstrations lakehouse (0 = toutes, la 3 en dernier)")
+    dm.add_argument("number", type=int, choices=[0, 1, 2, 3, 4, 5, 6])
+    dm.add_argument("extra", nargs="*", help="options passées à la démo (ex. --show-name)")
+    dm.set_defaults(func=cmd_demo)
+
+    er = sub.add_parser("erase", help="effacement RGPD d'un nom dans toutes les couches")
+    er.add_argument("--name", required=True)
+    er.add_argument("--reason", default="demande d'effacement (RGPD art. 17)")
+    er.add_argument("--vacuum", action="store_true", help="supprimer aussi les anciennes versions")
+    er.set_defaults(func=cmd_erase)
 
     sub.add_parser("tables", help="inventaire des tables Delta").set_defaults(func=cmd_tables)
 

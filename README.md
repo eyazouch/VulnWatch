@@ -293,6 +293,23 @@ Un classement daté ne voit que ce qu'on savait ce jour-là : les failles publi�
 | SeaweedFS redémarre pendant l'écriture de `patch_priority` | tué par manque de mémoire (OOM, code 137) avec une limite de 1 Go | `mem_limit: 2g` et `GOMEMLIMIT=1536MiB` |
 | Une reprise aurait tout recalculé, ou rien pour `vendor_risk` | les valeurs de partition DATE revenaient en `datetime.date`, comparées à du texte | partitions toujours lues en texte ; `vendor_risk` traite aussi les jours qui lui manquent |
 
+## Démonstrations lakehouse
+
+Les six démos obligatoires sont dans `demos/` (détail dans [demos/README.md](demos/README.md)). Chacune écrit sa sortie dans `docs/demos/`.
+
+```powershell
+python pipeline.py demo 0     # les six, la démo RGPD en dernier (son VACUUM supprime l'historique)
+```
+
+| # | Résultat mesuré le 26/11/2026 |
+|---|---|
+| 1 Évolution de schéma | `percentile` apparaît en version 1 de `bronze.raw_epss` ; NULL pour 2021 (avec 0, la moyenne passerait de 0,54 à 0,39) |
+| 2 MERGE + audit | delta de 18 h appliqué en direct : 16 CVE nouvelles, 53 corrigées ; comparaison des versions 8 et 9 |
+| 3 RGPD | nom effacé de 6 lignes d'atterrissage et de 6 lignes Delta ; ancienne version lisible, puis illisible après VACUUM (12 fichiers) |
+| 4 CHECK + atomicité | recalcul de 221 761 lignes refusé pour une seule ligne à 150 ; rien n'est écrit ni effacé |
+| 5 Historique | journal complet de `silver.cve` (WRITE, MERGE, effacement, VACUUM) relié au lignage |
+| 6 Optimisation | `meta.quality_log` passe de 98 fichiers à 1 (requête ×2,1) ; Z-order : requête ciblée ×1,9 |
+
 ## Avancement
 
 | Étape | État |
@@ -303,8 +320,10 @@ Un classement daté ne voit que ce qu'on savait ce jour-là : les failles publi�
 | Silver (MERGE, 12 règles qualité en config, quarantaine, suivi des lots, dimensions) | fait |
 | Gold : 4 tables, recalcul par partition (overwrite + prédicat), score configurable | fait |
 | Meta : lignage, journal qualité, registre des lots | fait |
-| Meta : catalogue, registre RGPD | à faire |
-| Les 6 démos | à faire |
+| Meta : registre des effacements | fait |
+| Meta : catalogue généré automatiquement | à faire |
+| Scénarios d'analyse (6 à 8 questions, SQL + résultat + interprétation) | à faire |
+| Les 6 démos (sorties dans `docs/demos/`) + effacement RGPD (`pipeline.py erase`) + registre des effacements | fait |
 
 ## Structure du dépôt
 
@@ -328,6 +347,6 @@ VulnWatch/
 │   ├── quality.py           moteur de règles, quarantaine, journal qualité
 │   └── meta/                lineage.py (journal de lignage)
 ├── tests/                   pytest (sans Docker : tables Delta écrites dans un dossier temporaire)
-├── demos/                   les 6 démonstrations (à venir)
+├── demos/                   les 6 démonstrations (voir demos/README.md)
 └── docs/
 ```
