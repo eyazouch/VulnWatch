@@ -73,6 +73,89 @@ def test_epss_missing_day_is_skipped(local_zone, monkeypatch):
     assert not local_zone.is_landed("epss/2099-01-01")
 
 
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("code", [403, 404])
+def test_missing_file_codes_mean_not_published(monkeypatch, tmp_path, code):
+    import urllib.error
+
+    from vulnwatch.landing import common
+
+    def refuse(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, code, "missing", {}, None)
+
+    monkeypatch.setattr(common.urllib.request, "urlopen", refuse)
+    with pytest.raises(common.NotPublishedYet):
+        common.download("https://example.invalid/x.csv.gz", tmp_path / "x.csv.gz", retries=1)
+    assert not (tmp_path / "x.csv.gz.part").exists()
+
+
+class _FlakyResponse:
+    """Réponse HTTP qui envoie un morceau puis coupe la connexion (WinError 10054)."""
+
+    def __init__(self, body: bytes, fail: bool):
+        self.body, self.fail, self.sent = body, fail, False
+        self.headers = {"Content-Length": str(len(body))}
+
+    def read(self, n=-1):
+        if self.sent:
+            if self.fail:
+                raise ConnectionResetError(10054, "connexion fermée par l'hôte distant")
+            return b""
+        self.sent = True
+        return self.body[: len(self.body) // 2] if self.fail else self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _flaky_urlopen(body: bytes, failures: int):
+    calls = {"n": 0}
+
+    def urlopen(req, timeout=None):
+        calls["n"] += 1
+        return _FlakyResponse(body, fail=calls["n"] <= failures)
+
+    return urlopen, calls
+
+
+def test_download_retries_after_connection_reset(monkeypatch, tmp_path):
+    from vulnwatch.landing import common
+
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    urlopen, calls = _flaky_urlopen(b"0123456789" * 100, failures=2)
+    monkeypatch.setattr(common.urllib.request, "urlopen", urlopen)
+    dl = common.download("https://example.invalid/f.gz", tmp_path / "f.gz", retries=4)
+    assert calls["n"] == 3
+    assert (tmp_path / "f.gz").read_bytes() == b"0123456789" * 100
+    assert dl.size == 1000 and not (tmp_path / "f.gz.part").exists()
+
+
+def test_json_read_is_retried_too(monkeypatch):
+    from vulnwatch.landing import common
+
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    urlopen, calls = _flaky_urlopen(b'[{"tag_name": "x"}]', failures=1)
+    monkeypatch.setattr(common.urllib.request, "urlopen", urlopen)
+    assert common.http_get_json("https://example.invalid/api", retries=3) == [{"tag_name": "x"}]
+    assert calls["n"] == 2
+
+
+def test_gives_up_after_max_retries(monkeypatch, tmp_path):
+    from vulnwatch.landing import common
+
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    urlopen, calls = _flaky_urlopen(b"x" * 100, failures=99)
+    monkeypatch.setattr(common.urllib.request, "urlopen", urlopen)
+    with pytest.raises(ConnectionResetError):
+        common.download("https://example.invalid/f.gz", tmp_path / "f.gz", retries=3)
+    assert calls["n"] == 3 and not (tmp_path / "f.gz.part").exists()
+
+
 def test_kev_describe():
     doc = {"catalogVersion": "2026.11.24", "count": 2, "vulnerabilities": [
         {"cveID": "CVE-2024-1", "dateAdded": "2024-01-01", "dueDate": "2024-01-22"},

@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import logging
 import shutil
@@ -52,11 +53,69 @@ class Download:
     fetched_at: str
 
 
-def http_get_json(url: str, retries: int = 4) -> object:
+# Erreurs réseau « passagères » : on réessaie toute la requête (ouverture ET lecture).
+# Constaté le 26/11/2026 : une lecture interrompue par le serveur (WinError 10054)
+# n'était pas réessayée, et une connexion très lente a bloqué le pipeline près de 2 h.
+class StalledTransfer(TimeoutError):
+    """Le transfert dure plus que MAX_TRANSFER_S : on le coupe et on réessaie."""
+
+
+TRANSIENT_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError,
+                    http.client.HTTPException)
+SOCKET_TIMEOUT_S = 60          # silence maximal entre deux paquets
+MAX_TRANSFER_S = 20 * 60       # durée maximale d'un transfert (~700 Mo à 0,6 Mo/s)
+
+
+def _open(req: urllib.request.Request):
+    try:
+        return urllib.request.urlopen(req, timeout=SOCKET_TIMEOUT_S)
+    except urllib.error.HTTPError as exc:
+        # 404, mais aussi 403 : le serveur EPSS (stockage objet derrière un CDN)
+        # répond 403 pour un fichier du jour pas encore publié (constaté le 26/11/2026).
+        if exc.code in (403, 404):
+            raise NotPublishedYet(req.full_url) from exc
+        if exc.code >= 500 or exc.code == 429:
+            raise ConnectionError(f"HTTP {exc.code}") from exc  # passager : on réessaie
+        raise
+
+
+def _with_retries(url: str, retries: int, action):
+    """Exécute action() jusqu'à `retries` fois sur erreur passagère (pause 2, 4, 8 s…)."""
+    for attempt in range(1, retries + 1):
+        try:
+            return action()
+        except NotPublishedYet:
+            raise
+        except TRANSIENT_ERRORS as exc:
+            if attempt == retries:
+                raise
+            wait = 2 ** attempt
+            log.warning("échec %s (%s), essai %d/%d dans %ss",
+                        url, exc, attempt + 1, retries, wait)
+            time.sleep(wait)
+    raise RuntimeError("inaccessible")  # pour le vérificateur de types
+
+
+def http_get_json(url: str, retries: int | None = None) -> object:
+    retries = get_settings().http_retries if retries is None else retries
     req = urllib.request.Request(
-        url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
-    )
-    return json.loads(_open_with_retries(req, retries).read())
+        url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+
+    def fetch():
+        with _open(req) as resp:
+            return json.loads(_read_all(resp))
+
+    return _with_retries(url, retries, fetch)
+
+
+def _read_all(resp) -> bytes:
+    started = time.monotonic()
+    buf = bytearray()
+    while chunk := resp.read(CHUNK):
+        buf += chunk
+        if time.monotonic() - started > MAX_TRANSFER_S:
+            raise StalledTransfer(f"transfert de plus de {MAX_TRANSFER_S} s")
+    return bytes(buf)
 
 
 def download(url: str, dest: Path, retries: int | None = None) -> Download:
@@ -66,49 +125,33 @@ def download(url: str, dest: Path, retries: int | None = None) -> Download:
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    for attempt in range(1, retries + 1):
+
+    def fetch() -> Download:
         h = hashlib.sha256()
         size = 0
+        started = time.monotonic()
         try:
-            with _open_with_retries(req, 1) as resp, open(tmp, "wb") as out:
+            with _open(req) as resp, open(tmp, "wb") as out:
                 total = int(resp.headers.get("Content-Length") or 0)
                 next_log = 100 * CHUNK
                 while chunk := resp.read(CHUNK):
                     out.write(chunk)
                     h.update(chunk)
                     size += len(chunk)
+                    if time.monotonic() - started > MAX_TRANSFER_S:
+                        raise StalledTransfer(f"transfert de plus de {MAX_TRANSFER_S} s")
                     if total > 200 * CHUNK and size >= next_log:
                         log.info("  … %d / %d Mo", size // CHUNK, total // CHUNK)
                         next_log += 100 * CHUNK
+            if total and size != total:
+                raise http.client.IncompleteRead(b"", total - size)
             tmp.replace(dest)
-            return Download(url, dest, h.hexdigest(), size, utc_now())
-        except NotPublishedYet:
+        except BaseException:
             tmp.unlink(missing_ok=True)
             raise
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
-            tmp.unlink(missing_ok=True)
-            if attempt == retries:
-                raise
-            wait = 2 ** attempt
-            log.warning("échec %s (%s), nouvel essai dans %ss", url, exc, wait)
-            time.sleep(wait)
-    raise RuntimeError("inaccessible")  # pour le vérificateur de types
+        return Download(url, dest, h.hexdigest(), size, utc_now())
 
-
-def _open_with_retries(req: urllib.request.Request, retries: int):
-    for attempt in range(1, retries + 1):
-        try:
-            return urllib.request.urlopen(req, timeout=60)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 404:
-                raise NotPublishedYet(req.full_url) from exc
-            if exc.code < 500 and exc.code != 429 or attempt == retries:
-                raise
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            if attempt == retries:
-                raise
-        time.sleep(2 ** attempt)
-    raise RuntimeError("inaccessible")
+    return _with_retries(url, retries, fetch)
 
 
 def sha256_file(path: Path) -> str:

@@ -167,12 +167,17 @@ class ReleaseAsset:
     tag: str
 
 
-def list_assets(settings: Settings | None = None, pages: int = 2) -> list[ReleaseAsset]:
+def list_assets(settings: Settings | None = None, day: str | None = None,
+                max_pages: int = 6) -> list[ReleaseAsset]:
+    """Liste les fichiers des releases, page par page (30 releases ≈ 30 heures).
+    S'arrête dès que la base du jour voulu (ou, sans jour, une base quelconque) est
+    trouvée ET qu'une release plus ancienne que ce jour a été vue : tous ses deltas
+    sont alors connus. Limite le quota de l'API GitHub (60 appels/h sans compte)."""
     s = settings or get_settings()
     api = s.sources["cve"]["releases_api"]
     assets: dict[str, ReleaseAsset] = {}
-    for page in range(1, pages + 1):
-        releases = http_get_json(f"{api}?per_page=100&page={page}", s.http_retries)
+    for page in range(1, max_pages + 1):
+        releases = http_get_json(f"{api}?per_page=30&page={page}", s.http_retries)
         if not releases:
             break
         for rel in releases:  # type: ignore[union-attr]
@@ -187,6 +192,11 @@ def list_assets(settings: Settings | None = None, pages: int = 2) -> list[Releas
                     assets[name] = ReleaseAsset(
                         "delta", m.group(1), m.group(2), name,
                         a["browser_download_url"], a["size"], rel["tag_name"])
+        days_with_base = {a.day for a in assets.values() if a.kind == "baseline"}
+        target = day or (max(days_with_base) if days_with_base else None)
+        oldest_seen = min((a.day for a in assets.values()), default=None)
+        if target in days_with_base and oldest_seen is not None and oldest_seen < target:
+            break
     return sorted(assets.values(), key=lambda x: (x.day, x.kind, x.hour or ""))
 
 
@@ -278,7 +288,7 @@ def run(
     zone = LandingZone(s)
     if delta_count is None:
         delta_count = int(s.sources["cve"]["default_delta_count"])
-    assets = list_assets(s)
+    assets = list_assets(s, day)
     base, deltas = pick_assets(assets, day, delta_count)
     if base is None:
         available = sorted({a.day for a in assets if a.kind == "baseline"})

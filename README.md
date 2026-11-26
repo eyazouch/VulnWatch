@@ -66,6 +66,24 @@ pip install -r requirements.txt
 python pipeline.py check
 ```
 
+### Dépannage
+
+- **`docker compose up` échoue avec `401 Unauthorized` sur `auth.docker.io`.**
+  - Cause : Docker Desktop est connecté à un compte Docker Hub dont la session a expiré. Il l'envoie même pour une image publique.
+  - Solution simple : se déconnecter puis se reconnecter dans Docker Desktop.
+  - Sans toucher au compte, on peut passer par le miroir officiel de Docker Hub chez Google :
+
+    ```powershell
+    docker pull mirror.gcr.io/chrislusf/seaweedfs:4.48
+    docker tag mirror.gcr.io/chrislusf/seaweedfs:4.48 chrislusf/seaweedfs:4.48
+    docker compose up -d --pull never
+    ```
+
+    Empreinte vérifiée identique à Docker Hub le 26/11/2026 :
+    `sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d`.
+- **Le moteur Docker reste bloqué sur « starting ».** Redémarrer le PC a suffi.
+- **Fichiers dans le navigateur :** http://localhost:8888/buckets/lakehouse/
+
 ## Utilisation
 
 ```powershell
