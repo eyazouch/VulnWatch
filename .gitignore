@@ -18,6 +18,10 @@ data/
 *.ndjson.gz
 *.parquet
 
+# Journaux et résultats des lancements quotidiens
+logs/
+analyses/dashboard/latest/
+
 # Outils
 .vscode/
 .idea/

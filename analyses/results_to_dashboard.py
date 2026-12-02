@@ -10,14 +10,19 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT / "analyses" / "results"
+# Par défaut : le rapport livré (docs/analyses.md + analyses/results).
+# Avec VW_RESULTS_DIR (posé par export_dashboard.py) : les résultats du jour.
+_latest = os.environ.get("VW_RESULTS_DIR")
+RES = Path(_latest) / "results" if _latest else ROOT / "analyses" / "results"
+REPORT_PATH = Path(_latest) / "analyses.md" if _latest else ROOT / "docs" / "analyses.md"
 OUT = ROOT / "analyses" / "dashboard"
 CODE = Path(__file__).read_text(encoding="utf-8")
-REPORT = (ROOT / "docs" / "analyses.md").read_text(encoding="utf-8")
+REPORT = REPORT_PATH.read_text(encoding="utf-8")
 DAY = REPORT.split("Dernier jour classé : **")[1].split("**")[0]
 
 # fichier de résultats → (jeu de données, colonnes à renommer, colonnes à garder)
