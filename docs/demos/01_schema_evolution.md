@@ -1,6 +1,6 @@
 # Démo 1 — Évolution de schéma (bronze.raw_epss)
 
-_Exécutée le 26/11/2026 à 20:23 (`python demos/01_schema_evolution.py`)._
+_Exécutée le 14/12/2026 à 16:29 (`python demos/01_schema_evolution.py`)._
 
 ## Colonnes de la table, version par version (voyage dans le temps)
 
@@ -44,7 +44,7 @@ Le percentile n'existait pas en 2021 : la valeur est INCONNUE, pas nulle. Avec 0
 | 2023 | 28 847 | 0.2 |
 | 2024 | 39 924 | 9 |
 | 2025 | 48 150 | 25.8 |
-| 2026 | 104 824 | 32.1 |
+| 2026 | 117 693 | 32.4 |
 
 Le bloc cvssV4_0 apparaît dans les fiches à partir de 2023 et progresse chaque année. Les fiches sans CVSS v4 lisent has_cvss_v4 = false et gardent leur score v3.1.
 

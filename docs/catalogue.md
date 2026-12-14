@@ -1,28 +1,28 @@
 # Catalogue des tables VulnWatch
 
-_Généré automatiquement le 02/12/2026 à 20:21 UTC par `python pipeline.py catalog`, à partir des tables Delta (schéma, journal, statistiques) et du dictionnaire `config/catalog.toml`. Ne pas modifier à la main._
+_Généré automatiquement le 14/12/2026 à 15:27 UTC par `python pipeline.py catalog`, à partir des tables Delta (schéma, journal, statistiques) et du dictionnaire `config/catalog.toml`. Ne pas modifier à la main._
 
 | table | description | grain | partition | version | lignes | fichiers | Mo | amont |
 |---|---|---|---|---|---|---|---|---|
-| `bronze.raw_cve` | Fiches CVE brutes (CVE List V5) : métadonnées extraites + fiche JSON complète. Un lot = la base du jour ou un delta horaire. | une fiche CVE par lot (une même CVE peut figurer dans plusieurs lots) | _batch_id | 19 | 465 671 | 21 | 507.39 | landing/cve |
-| `bronze.raw_epss` | Scores EPSS bruts, un fichier par jour. Montre l'évolution de schéma (percentile ajouté en 2022). | une CVE par jour | _batch_id | 45 | 16 805 146 | 45 | 189.25 | landing/epss |
-| `bronze.raw_kev` | Catalogue CISA KEV brut, un instantané par jour. | une vulnérabilité exploitée par instantané | _batch_id | 2 | 3 615 | 2 | 0.59 | landing/kev |
-| `silver.cve` | Une ligne par CVE (publiée depuis 2023), version la plus récente (MERGE). Score CVSS retenu, CWE, crédits, colonnes dérivées. | une CVE | — | 17 | 230 691 | 1 | 74.76 | bronze.raw_cve |
-| `silver.cve_cvss` | Toutes les mesures CVSS d'une CVE (v2 à v4), de l'émetteur (cna) ou de tiers (CISA-ADP, Red Hat…). | une CVE × un fournisseur × une version CVSS | — | 14 | 279 042 | 1 | 5.43 | bronze.raw_cve |
-| `silver.cve_products` | Produits touchés déclarés dans la fiche CVE. | une CVE × un éditeur × un produit | — | 14 | 402 193 | 1 | 11.69 | bronze.raw_cve |
-| `silver.cve_cwe` | Types de faiblesse (CWE) d'une CVE. | une CVE × une CWE | — | 14 | 180 652 | 1 | 3.58 | bronze.raw_cve |
-| `silver.epss_daily` | Score EPSS quotidien nettoyé, partitionné par jour. | une CVE par jour | score_date | 45 | 16 805 146 | 45 | 342.6 | bronze.raw_epss |
-| `silver.kev` | Catalogue CISA KEV nettoyé (MERGE sur cve_id). | une CVE exploitée | — | 2 | 1 810 | 1 | 0.34 | bronze.raw_kev |
-| `silver.dim_vendor` | Dimension de référence des éditeurs : orthographes regroupées par clé normalisée. | un éditeur | — | 2 | 23 402 | 1 | 1.24 | silver.cve_products, silver.kev |
-| `silver.dim_cwe` | Dimension de référence des types de faiblesse (CWE) avec leur libellé. | une CWE | — | 2 | 769 | 1 | 0.03 | silver.cve_cwe, silver.kev |
-| `silver.quarantine` | Lignes rejetées par les règles qualité, avec la règle violée et la ligne complète. | une ligne rejetée × une règle | source_table | 1 | 21 | 2 | 0.01 | — |
-| `gold.patch_priority` | Classement quotidien des correctifs : score CVSS × EPSS × KEV, niveaux P1 à P4. Seule source des analyses « quoi corriger ». | une CVE publiée × un jour | snapshot_date | 5 | 8 287 403 | 43 | 504.0 | silver.cve, silver.cve_products, silver.dim_vendor, silver.epss_daily, silver.kev |
-| `gold.vendor_risk` | Risque cumulé par éditeur et par jour. | un éditeur × un jour | snapshot_date | 4 | 892 733 | 43 | 40.59 | gold.patch_priority, silver.cve_products, silver.dim_vendor, silver.kev |
-| `gold.cve_trend_monthly` | Tendance mensuelle des publications de CVE. | un mois de publication | published_month | 3 | 48 | 48 | 0.2 | silver.cve, silver.kev |
-| `gold.epss_drift` | CVE dont l'EPSS a fortement varié (1 jour ou 7 jours) ; signale les changements de modèle. | une CVE × un jour (seulement les variations significatives) | snapshot_date | 4 | 127 499 | 41 | 7.63 | silver.cve, silver.epss_daily, silver.kev |
-| `meta.batch_registry` | Registre des lots traités (bronze → silver) : base du traitement incrémental et de l'idempotence. | un lot × une étape | — | 113 | 63 | 63 | 0.21 | — |
-| `meta.quality_log` | Journal qualité : chaque règle évaluée sur chaque lot, taux de rejet, décision. | un lot × une règle | — | 111 | 415 | 13 | 0.05 | — |
-| `meta.lineage_log` | Journal de lignage : quelle version de quelle source a produit quelle version de quelle table. | une écriture × une source | — | 218 | 384 | 82 | 0.38 | — |
+| `bronze.raw_cve` | Fiches CVE brutes (CVE List V5) : métadonnées extraites + fiche JSON complète. Un lot = la base du jour ou un delta horaire. | une fiche CVE par lot (une même CVE peut figurer dans plusieurs lots) | _batch_id | 46 | 1 894 286 | 60 | 2072.35 | landing/cve |
+| `bronze.raw_epss` | Scores EPSS bruts, un fichier par jour. Montre l'évolution de schéma (percentile ajouté en 2022). | une CVE par jour | _batch_id | 57 | 21 876 120 | 57 | 246.15 | landing/epss |
+| `bronze.raw_kev` | Catalogue CISA KEV brut, un instantané par jour. | une vulnérabilité exploitée par instantané | _batch_id | 10 | 18 164 | 10 | 2.96 | landing/kev |
+| `silver.cve` | Une ligne par CVE (publiée depuis 2023), version la plus récente (MERGE). Score CVSS retenu, CWE, crédits, colonnes dérivées. | une CVE | — | 44 | 240 111 | 3 | 78.0 | bronze.raw_cve |
+| `silver.cve_cvss` | Toutes les mesures CVSS d'une CVE (v2 à v4), de l'émetteur (cna) ou de tiers (CISA-ADP, Red Hat…). | une CVE × un fournisseur × une version CVSS | — | 41 | 290 444 | 3 | 5.66 | bronze.raw_cve |
+| `silver.cve_products` | Produits touchés déclarés dans la fiche CVE. | une CVE × un éditeur × un produit | — | 41 | 428 094 | 3 | 12.23 | bronze.raw_cve |
+| `silver.cve_cwe` | Types de faiblesse (CWE) d'une CVE. | une CVE × une CWE | — | 40 | 189 525 | 4 | 3.75 | bronze.raw_cve |
+| `silver.epss_daily` | Score EPSS quotidien nettoyé, partitionné par jour. | une CVE par jour | score_date | 57 | 21 876 120 | 57 | 450.76 | bronze.raw_epss |
+| `silver.kev` | Catalogue CISA KEV nettoyé (MERGE sur cve_id). | une CVE exploitée | — | 10 | 1 826 | 1 | 0.35 | bronze.raw_kev |
+| `silver.dim_vendor` | Dimension de référence des éditeurs : orthographes regroupées par clé normalisée. | un éditeur | — | 9 | 23 884 | 1 | 1.27 | silver.cve_products, silver.kev |
+| `silver.dim_cwe` | Dimension de référence des types de faiblesse (CWE) avec leur libellé. | une CWE | — | 9 | 771 | 1 | 0.03 | silver.cve_cwe, silver.kev |
+| `silver.quarantine` | Lignes rejetées par les règles qualité, avec la règle violée et la ligne complète. | une ligne rejetée × une règle | source_table | 3 | 24 | 4 | 0.01 | — |
+| `gold.patch_priority` | Classement quotidien des correctifs : score CVSS × EPSS × KEV, niveaux P1 à P4. Seule source des analyses « quoi corriger ». | une CVE publiée × un jour | snapshot_date | 12 | 11 060 534 | 55 | 675.97 | silver.cve, silver.cve_products, silver.dim_vendor, silver.epss_daily, silver.kev |
+| `gold.vendor_risk` | Risque cumulé par éditeur et par jour. | un éditeur × un jour | snapshot_date | 11 | 1 176 204 | 55 | 53.48 | gold.patch_priority, silver.cve_products, silver.dim_vendor, silver.kev |
+| `gold.cve_trend_monthly` | Tendance mensuelle des publications de CVE. | un mois de publication | published_month | 10 | 48 | 48 | 0.2 | silver.cve, silver.kev |
+| `gold.epss_drift` | CVE dont l'EPSS a fortement varié (1 jour ou 7 jours) ; signale les changements de modèle. | une CVE × un jour (seulement les variations significatives) | snapshot_date | 11 | 156 358 | 53 | 9.89 | silver.cve, silver.epss_daily, silver.kev |
+| `meta.batch_registry` | Registre des lots traités (bronze → silver) : base du traitement incrémental et de l'idempotence. | un lot × une étape | — | 160 | 110 | 110 | 0.37 | — |
+| `meta.quality_log` | Journal qualité : chaque règle évaluée sur chaque lot, taux de rejet, décision. | un lot × une règle | — | 158 | 656 | 60 | 0.23 | — |
+| `meta.lineage_log` | Journal de lignage : quelle version de quelle source a produit quelle version de quelle table. | une écriture × une source | — | 354 | 708 | 218 | 1.03 | — |
 | `meta.erasure_register` | Registre des effacements RGPD (empreinte du nom, jamais le nom), un événement par ligne. | une demande × une étape (erased, vacuumed) | — | 1 | 2 | 2 | 0.01 | — |
 
 **Colonnes non documentées : 0**
@@ -31,7 +31,7 @@ _Généré automatiquement le 02/12/2026 à 20:21 UTC par `python pipeline.py ca
 
 Fiches CVE brutes (CVE List V5) : métadonnées extraites + fiche JSON complète. Un lot = la base du jour ou un delta horaire.
 
-_créée le 26/11/2026 17:24 · version 19 (WRITE, 02/12 20:19)_
+_créée le 26/11/2026 17:24 · version 46 (WRITE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ _créée le 26/11/2026 17:24 · version 19 (WRITE, 02/12 20:19)_
 | 5 | `assigner_org_id` | string | 0 | Identifiant de l'organisme qui a attribué le numéro (CNA) |
 | 6 | `assigner_short_name` | string | 0 | Nom court du CNA (mitre, redhat, wordfence…) |
 | 7 | `date_reserved` | timestamp | 0 | Date de réservation du numéro (UTC) |
-| 8 | `date_published` | timestamp | 1.78 | Date de publication (UTC) |
+| 8 | `date_published` | timestamp | 1.8 | Date de publication (UTC) |
 | 9 | `date_updated` | timestamp | 0 | Date de dernière mise à jour de la fiche (UTC) ; pilote le MERGE |
 | 10 | `date_rejected` | timestamp | 97.71 | Date de rejet (fiches REJECTED) |
 | 11 | `record_json` | string | 0 | Fiche CVE complète, telle que publiée (JSON) ; réécrite en cas d'effacement RGPD |
@@ -54,7 +54,7 @@ _créée le 26/11/2026 17:24 · version 19 (WRITE, 02/12 20:19)_
 
 Scores EPSS bruts, un fichier par jour. Montre l'évolution de schéma (percentile ajouté en 2022).
 
-_créée le 26/11/2026 17:23 · version 45 (WRITE, 02/12 20:18)_
+_créée le 26/11/2026 17:23 · version 57 (WRITE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ _créée le 26/11/2026 17:23 · version 45 (WRITE, 02/12 20:18)_
 
 Catalogue CISA KEV brut, un instantané par jour.
 
-_créée le 26/11/2026 17:23 · version 2 (WRITE, 02/12 20:18)_
+_créée le 26/11/2026 17:23 · version 10 (WRITE, 14/12 11:39)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@ _créée le 26/11/2026 17:23 · version 2 (WRITE, 02/12 20:18)_
 
 Une ligne par CVE (publiée depuis 2023), version la plus récente (MERGE). Score CVSS retenu, CWE, crédits, colonnes dérivées.
 
-_créée le 26/11/2026 17:45 · version 17 (MERGE, 02/12 20:19)_
+_créée le 26/11/2026 17:45 · version 44 (MERGE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -108,22 +108,22 @@ _créée le 26/11/2026 17:45 · version 17 (MERGE, 02/12 20:19)_
 | 4 | `data_version` | string | 0 | Version du format de fiche (5.0, 5.1, 5.2) |
 | 5 | `assigner_short_name` | string | 0 | Nom court du CNA (mitre, redhat, wordfence…) |
 | 6 | `date_reserved` | timestamp | 0 | Date de réservation du numéro (UTC) |
-| 7 | `date_published` | timestamp | 1.84 | Date de publication (UTC) |
+| 7 | `date_published` | timestamp | 1.79 | Date de publication (UTC) |
 | 8 | `date_updated` | timestamp | 0 | Date de dernière mise à jour de la fiche (UTC) ; pilote le MERGE |
-| 9 | `date_rejected` | timestamp | 97.65 | Date de rejet (fiches REJECTED) |
-| 10 | `title` | string | 27.3 | Titre de la vulnérabilité |
+| 9 | `date_rejected` | timestamp | 97.71 | Date de rejet (fiches REJECTED) |
+| 10 | `title` | string | 26.67 | Titre de la vulnérabilité |
 | 11 | `description` | string | 0 | Première description de la fiche (ou motif du rejet) |
-| 12 | `cvss_score` | double | 9.9 | Score CVSS retenu (0-10) : la version la plus récente, l'émetteur avant un tiers |
-| 13 | `cvss_version` | string | 9.9 | Version CVSS (2.0, 3.0, 3.1, 4.0) |
-| 14 | `cvss_severity` | string | 9.9 | Gravité du score retenu (déclarée, ou déduite du score si absente) |
-| 15 | `cvss_source` | string | 9.9 | Qui a fourni le score retenu (cna ou organisme tiers) |
+| 12 | `cvss_score` | double | 10.01 | Score CVSS retenu (0-10) : la version la plus récente, l'émetteur avant un tiers |
+| 13 | `cvss_version` | string | 10.01 | Version CVSS (2.0, 3.0, 3.1, 4.0) |
+| 14 | `cvss_severity` | string | 10.01 | Gravité du score retenu (déclarée, ou déduite du score si absente) |
+| 15 | `cvss_source` | string | 10.01 | Qui a fourni le score retenu (cna ou organisme tiers) |
 | 16 | `has_cvss_v4` | boolean | 0 | La fiche contient un score CVSS v4 |
 | 17 | `cwe_ids` | array | 0 | Liste des CWE de la fiche |
 | 18 | `vendor_count` | integer | 0 | Nombre d'éditeurs distincts touchés |
 | 19 | `credits` | array | 0 | Personnes et organismes crédités (donnée personnelle : soumise au droit à l'effacement) |
 | 20 | `credits_count` | integer | 0 | Nombre de crédits |
-| 21 | `published_month` | date | 1.84 | Mois de publication (1er jour du mois) |
-| 22 | `days_reserved_to_published` | integer | 1.84 | Jours entre réservation et publication |
+| 21 | `published_month` | date | 1.79 | Mois de publication (1er jour du mois) |
+| 22 | `days_reserved_to_published` | integer | 1.79 | Jours entre réservation et publication |
 | 23 | `is_rejected` | boolean | 0 | Fiche rejetée |
 | 24 | `_silver_batch_id` | string | 0 | Dernier lot bronze qui a écrit ou modifié la ligne |
 | 25 | `_silver_updated_at` | timestamp | 0 | Date de la dernière écriture de la ligne en silver (UTC) |
@@ -132,7 +132,7 @@ _créée le 26/11/2026 17:45 · version 17 (MERGE, 02/12 20:19)_
 
 Toutes les mesures CVSS d'une CVE (v2 à v4), de l'émetteur (cna) ou de tiers (CISA-ADP, Red Hat…).
 
-_créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
+_créée le 26/11/2026 17:45 · version 41 (MERGE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -141,7 +141,7 @@ _créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
 | 3 | `provider` | string | 0 | Fournisseur de la mesure : cna (émetteur) ou organisme tiers (CISA-ADP…) |
 | 4 | `cvss_version` | string | 0 | Version CVSS (2.0, 3.0, 3.1, 4.0) |
 | 5 | `base_score` | double | 0 | Score CVSS de base (0-10) |
-| 6 | `base_severity` | string | 6.38 | Gravité déclarée avec ce score |
+| 6 | `base_severity` | string | 6.27 | Gravité déclarée avec ce score |
 | 7 | `vector_string` | string | 0 | Vecteur CVSS (CVSS:3.1/AV:N/…) |
 | 8 | `_silver_batch_id` | string | 0 | Dernier lot bronze qui a écrit ou modifié la ligne |
 
@@ -149,7 +149,7 @@ _créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
 
 Produits touchés déclarés dans la fiche CVE.
 
-_créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
+_créée le 26/11/2026 17:45 · version 41 (MERGE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -157,8 +157,8 @@ _créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
 | 2 | `cve_id` | string | 0 | Identifiant CVE (CVE-AAAA-NNNN), clé métier |
 | 3 | `vendor` | string | 0 | Éditeur tel qu'écrit dans la fiche |
 | 4 | `product` | string | 0 | Produit touché |
-| 5 | `vendor_key` | string | 7.54 | Nom d'éditeur normalisé (minuscules, sans ponctuation) : clé de regroupement |
-| 6 | `default_status` | string | 51.23 | Statut par défaut des versions (affected / unaffected) |
+| 5 | `vendor_key` | string | 7.14 | Nom d'éditeur normalisé (minuscules, sans ponctuation) : clé de regroupement |
+| 6 | `default_status` | string | 51.6 | Statut par défaut des versions (affected / unaffected) |
 | 7 | `versions_count` | integer | 0 | Nombre de plages de versions déclarées |
 | 8 | `_silver_batch_id` | string | 0 | Dernier lot bronze qui a écrit ou modifié la ligne |
 
@@ -166,7 +166,7 @@ _créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
 
 Types de faiblesse (CWE) d'une CVE.
 
-_créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
+_créée le 26/11/2026 17:45 · version 40 (MERGE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -180,7 +180,7 @@ _créée le 26/11/2026 17:45 · version 14 (MERGE, 02/12 20:19)_
 
 Score EPSS quotidien nettoyé, partitionné par jour.
 
-_créée le 26/11/2026 19:28 · version 45 (WRITE, 02/12 20:20)_
+_créée le 26/11/2026 19:28 · version 57 (WRITE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -188,7 +188,7 @@ _créée le 26/11/2026 19:28 · version 45 (WRITE, 02/12 20:20)_
 | 2 | `cve_id` | string | 0 | Identifiant CVE (CVE-AAAA-NNNN), clé métier |
 | 3 | `score_date` 🔑 partition | date | — | Jour du score EPSS |
 | 4 | `epss` | double | 0 | Probabilité d'exploitation dans les 30 jours (0-1), modèle EPSS |
-| 5 | `percentile` | double | 0.4 | Rang de l'EPSS parmi toutes les CVE (0-1) ; absent avant 2022 (NULL) |
+| 5 | `percentile` | double | 0.31 | Rang de l'EPSS parmi toutes les CVE (0-1) ; absent avant 2022 (NULL) |
 | 6 | `model_version` | string | 0 | Version du modèle EPSS (v2022.01.01, v2023.03.01, v2025.03.14, v2026.06.15) |
 | 7 | `epss_band` | string | 0 | Classe de risque EPSS : faible (< 1 %), moyen (1-10 %), élevé (≥ 10 %) |
 | 8 | `_silver_batch_id` | string | 0 | Dernier lot bronze qui a écrit ou modifié la ligne |
@@ -197,7 +197,7 @@ _créée le 26/11/2026 19:28 · version 45 (WRITE, 02/12 20:20)_
 
 Catalogue CISA KEV nettoyé (MERGE sur cve_id).
 
-_créée le 26/11/2026 17:36 · version 2 (MERGE, 02/12 20:19)_
+_créée le 26/11/2026 17:36 · version 10 (MERGE, 14/12 11:41)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -224,7 +224,7 @@ _créée le 26/11/2026 17:36 · version 2 (MERGE, 02/12 20:19)_
 
 Dimension de référence des éditeurs : orthographes regroupées par clé normalisée.
 
-_créée le 26/11/2026 19:28 · version 2 (WRITE, 02/12 20:20)_
+_créée le 26/11/2026 19:28 · version 9 (WRITE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -241,7 +241,7 @@ _créée le 26/11/2026 19:28 · version 2 (WRITE, 02/12 20:20)_
 
 Dimension de référence des types de faiblesse (CWE) avec leur libellé.
 
-_créée le 26/11/2026 19:28 · version 2 (WRITE, 02/12 20:20)_
+_créée le 26/11/2026 19:28 · version 9 (WRITE, 14/12 15:24)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -256,7 +256,7 @@ _créée le 26/11/2026 19:28 · version 2 (WRITE, 02/12 20:20)_
 
 Lignes rejetées par les règles qualité, avec la règle violée et la ligne complète.
 
-_créée le 26/11/2026 17:45 · version 1 (WRITE, 02/12 20:19)_
+_créée le 26/11/2026 17:45 · version 3 (WRITE, 13/12 14:12)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -272,18 +272,18 @@ _créée le 26/11/2026 17:45 · version 1 (WRITE, 02/12 20:19)_
 
 Classement quotidien des correctifs : score CVSS × EPSS × KEV, niveaux P1 à P4. Seule source des analyses « quoi corriger ».
 
-_créée le 26/11/2026 19:15 · version 5 (WRITE, 02/12 20:20) · contraintes : `priority_score_0_100: priority_score >= 0 AND priority_score <= 100`_
+_créée le 26/11/2026 19:15 · version 12 (WRITE, 14/12 15:25) · contraintes : `priority_score_0_100: priority_score >= 0 AND priority_score <= 100`_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
 | 1 | `snapshot_date` 🔑 partition | date | — | Jour du classement (= jour EPSS) ; colonne de partition |
 | 2 | `cve_sk` | long | 0 | Identifiant technique de la CVE (entier 64 bits, hachage stable de cve_id) |
 | 3 | `cve_id` | string | 0 | Identifiant CVE (CVE-AAAA-NNNN), clé métier |
-| 4 | `title` | string | 26.73 | Titre de la vulnérabilité |
-| 5 | `vendor_name` | string | 14.06 | Nom d'éditeur affiché (orthographe la plus fréquente) |
-| 6 | `cvss_score` | double | 7.7 | Score CVSS retenu pour la CVE (silver.cve) |
-| 7 | `cvss_severity` | string | 7.7 | Gravité CVSS : CRITICAL, HIGH, MEDIUM, LOW, NONE |
-| 8 | `cvss_version` | string | 7.7 | Version CVSS (2.0, 3.0, 3.1, 4.0) |
+| 4 | `title` | string | 26.33 | Titre de la vulnérabilité |
+| 5 | `vendor_name` | string | 13.72 | Nom d'éditeur affiché (orthographe la plus fréquente) |
+| 6 | `cvss_score` | double | 7.74 | Score CVSS retenu pour la CVE (silver.cve) |
+| 7 | `cvss_severity` | string | 7.74 | Gravité CVSS : CRITICAL, HIGH, MEDIUM, LOW, NONE |
+| 8 | `cvss_version` | string | 7.74 | Version CVSS (2.0, 3.0, 3.1, 4.0) |
 | 9 | `cvss_missing` | boolean | 0 | Aucun score CVSS : la valeur par défaut de config/gold.toml a servi |
 | 10 | `epss` | double | 0.2 | EPSS de la CVE ce jour-là (NULL si la CVE n'a pas encore de score EPSS) |
 | 11 | `percentile` | double | 0.2 | Rang de l'EPSS parmi toutes les CVE (0-1) ; absent avant 2022 (NULL) |
@@ -301,7 +301,7 @@ _créée le 26/11/2026 19:15 · version 5 (WRITE, 02/12 20:20) · contraintes : 
 
 Risque cumulé par éditeur et par jour.
 
-_créée le 26/11/2026 19:15 · version 4 (WRITE, 02/12 20:20)_
+_créée le 26/11/2026 19:15 · version 11 (WRITE, 14/12 15:25)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -325,7 +325,7 @@ _créée le 26/11/2026 19:15 · version 4 (WRITE, 02/12 20:20)_
 
 Tendance mensuelle des publications de CVE.
 
-_créée le 26/11/2026 19:15 · version 3 (WRITE, 02/12 20:20)_
+_créée le 26/11/2026 19:15 · version 10 (WRITE, 14/12 15:25)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -348,7 +348,7 @@ _créée le 26/11/2026 19:15 · version 3 (WRITE, 02/12 20:20)_
 
 CVE dont l'EPSS a fortement varié (1 jour ou 7 jours) ; signale les changements de modèle.
 
-_créée le 26/11/2026 19:16 · version 4 (WRITE, 02/12 20:21)_
+_créée le 26/11/2026 19:16 · version 11 (WRITE, 14/12 15:27)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -358,23 +358,23 @@ _créée le 26/11/2026 19:16 · version 4 (WRITE, 02/12 20:21)_
 | 4 | `epss` | double | 0 | Probabilité d'exploitation dans les 30 jours (0-1), modèle EPSS |
 | 5 | `epss_prev_day` | double | 0 | EPSS de la veille |
 | 6 | `drift_1d` | double | 0 | Variation de l'EPSS en 1 jour |
-| 7 | `epss_7d_ago` | double | 61.71 | EPSS 7 jours plus tôt |
-| 8 | `drift_7d` | double | 61.71 | Variation de l'EPSS en 7 jours |
+| 7 | `epss_7d_ago` | double | 50.34 | EPSS 7 jours plus tôt |
+| 8 | `drift_7d` | double | 50.34 | Variation de l'EPSS en 7 jours |
 | 9 | `percentile` | double | 0 | Rang de l'EPSS parmi toutes les CVE (0-1) ; absent avant 2022 (NULL) |
 | 10 | `model_version` | string | 0 | Version du modèle EPSS (v2022.01.01, v2023.03.01, v2025.03.14, v2026.06.15) |
 | 11 | `model_version_prev_day` | string | 0 | Modèle EPSS de la veille |
 | 12 | `model_changed` | boolean | 0 | Le modèle EPSS a changé entre la veille et ce jour (variation non due à la menace) |
 | 13 | `direction` | string | 0 | Sens de la variation : hausse ou baisse |
 | 14 | `published_since_2023` | boolean | 0 | La CVE fait partie du périmètre (publiée depuis 2023) |
-| 15 | `title` | string | 73.93 | Titre de la vulnérabilité |
-| 16 | `cvss_score` | double | 62.19 | Score CVSS retenu (0-10) : la version la plus récente, l'émetteur avant un tiers |
+| 15 | `title` | string | 70.78 | Titre de la vulnérabilité |
+| 16 | `cvss_score` | double | 57.61 | Score CVSS retenu (0-10) : la version la plus récente, l'émetteur avant un tiers |
 | 17 | `in_kev` | boolean | 0 | Dans le catalogue KEV à la date du classement |
 
 ## `meta.batch_registry`
 
 Registre des lots traités (bronze → silver) : base du traitement incrémental et de l'idempotence.
 
-_créée le 26/11/2026 17:35 · version 113 (WRITE, 02/12 20:20)_
+_créée le 26/11/2026 17:35 · version 160 (WRITE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -393,7 +393,7 @@ _créée le 26/11/2026 17:35 · version 113 (WRITE, 02/12 20:20)_
 
 Journal qualité : chaque règle évaluée sur chaque lot, taux de rejet, décision.
 
-_créée le 26/11/2026 17:35 · version 111 (WRITE, 02/12 20:20)_
+_créée le 26/11/2026 17:35 · version 158 (WRITE, 14/12 15:23)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -405,7 +405,7 @@ _créée le 26/11/2026 17:35 · version 111 (WRITE, 02/12 20:20)_
 | 6 | `rows_checked` | long | 0 | Lignes contrôlées |
 | 7 | `rows_failed` | long | 0 | Lignes en violation |
 | 8 | `fail_rate_pct` | double | 0 | Taux de rejet (%) |
-| 9 | `threshold_pct` | double | 41.69 | Seuil de blocage (%) pour une règle block |
+| 9 | `threshold_pct` | double | 45.88 | Seuil de blocage (%) pour une règle block |
 | 10 | `outcome` | string | 0 | Décision : pass, quarantined, blocked |
 | 11 | `checked_at` | timestamp | 0 | Date du contrôle (UTC) |
 
@@ -413,7 +413,7 @@ _créée le 26/11/2026 17:35 · version 111 (WRITE, 02/12 20:20)_
 
 Journal de lignage : quelle version de quelle source a produit quelle version de quelle table.
 
-_créée le 26/11/2026 17:23 · version 218 (WRITE, 02/12 20:21)_
+_créée le 26/11/2026 17:23 · version 354 (WRITE, 14/12 15:27)_
 
 | # | colonne | type | NULL % | description |
 |---|---|---|---|---|
@@ -421,15 +421,15 @@ _créée le 26/11/2026 17:23 · version 218 (WRITE, 02/12 20:21)_
 | 2 | `step` | string | 0 | Étape (landing→bronze, bronze→silver, silver→gold…) |
 | 3 | `source_kind` | string | 0 | Nature de la source : landing_file ou delta_table |
 | 4 | `source` | string | 0 | Source (clé de fichier ou table) |
-| 5 | `source_version` | long | 18.49 | Version de la table source utilisée |
-| 6 | `source_sha256` | string | 81.51 | Empreinte du fichier source |
+| 5 | `source_version` | long | 20.06 | Version de la table source utilisée |
+| 6 | `source_sha256` | string | 79.94 | Empreinte du fichier source |
 | 7 | `target_table` | string | 0 | Table écrite |
 | 8 | `target_version` | long | 0 | Version produite |
-| 9 | `batch_id` | string | 34.11 | Lot concerné (si l'écriture provient d'un lot) |
-| 10 | `rows` | long | 11.72 | Lignes écrites |
+| 9 | `batch_id` | string | 36.3 | Lot concerné (si l'écriture provient d'un lot) |
+| 10 | `rows` | long | 8.05 | Lignes écrites |
 | 11 | `recorded_at` | timestamp | 0 | Date d'enregistrement (UTC) |
-| 12 | `source_table_id` | string | 19.79 | Identifiant unique Delta de la table source |
-| 13 | `target_table_id` | string | 20.57 | Identifiant unique Delta de la table écrite (distingue une table recréée) |
+| 12 | `source_table_id` | string | 20.76 | Identifiant unique Delta de la table source |
+| 13 | `target_table_id` | string | 11.16 | Identifiant unique Delta de la table écrite (distingue une table recréée) |
 
 ## `meta.erasure_register`
 

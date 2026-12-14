@@ -41,10 +41,27 @@ for x in res:
           f"MERGE : {m.get('num_target_rows_inserted', 0)} insérée(s), "
           f"{m.get('num_target_rows_updated', 0)} mise(s) à jour.")
 v_after = lake.open_table(uri).version()
+
+
+def readable(v: int) -> bool:
+    """Une version n'est relisible que si ses fichiers existent encore (pas supprimés par VACUUM)."""
+    try:
+        lake.open_table(uri, version=v).to_pyarrow_dataset().to_table(columns=["cve_id"])
+        return True
+    except Exception:  # FileNotFoundError, version absente du journal…
+        return False
+
+
 if v_after == v_before:
-    v_before = 0
-    r.say(f"Aucun delta nouveau depuis le dernier passage : on audite tous les deltas déjà "
-          f"appliqués, en comparant la version 0 (base du jour) à la version {v_after}.")
+    v_before = next((v for v in range(v_after) if readable(v)), v_after)
+    if v_before == 0:
+        r.say(f"Aucun delta nouveau depuis le dernier passage : on audite tous les deltas déjà "
+              f"appliqués, en comparant la version 0 (base du jour) à la version {v_after}.")
+    else:
+        r.say(f"Aucun delta nouveau depuis le dernier passage. Les versions 0 à {v_before - 1} ne sont "
+              f"plus lisibles : leurs fichiers ont été supprimés physiquement par un VACUUM (voir la "
+              f"démo 3). On compare donc la plus ancienne version encore lisible, la version "
+              f"{v_before}, à la version {v_after}.")
 
 r.step(f"Indicateurs avant (version {v_before}) / après (version {v_after}), par voyage dans le temps")
 cols = ["cve_id", "state", "cvss_score", "cvss_version", "cvss_severity", "has_cvss_v4", "date_updated",
