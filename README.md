@@ -347,17 +347,58 @@ Les questions sont définies dans `src/vulnwatch/analysis/scenarios.py`.
 | 1 | Quelles failles corriger en priorité aujourd'hui ? | 767 P1 et 583 P2 sur ~222 000 CVE : l'effort porte sur 0,6 % des failles |
 | 2 | Le CVSS suffit-il ? | 1,5 % seulement des CVE « critiques » sont exploitées, et **58 % des failles exploitées ne sont pas critiques** |
 | 3 | Chez quels éditeurs concentrer l'effort ? | Microsoft (8,5 % du risque) ; Ivanti et Citrix pèsent lourd malgré peu de CVE |
-| 4 | La charge urgente augmente-t-elle ? | P1 monte lentement (724 → 767). **P2 s'effondre de 1 960 à 580 le 25/11** : recalibrage EPSS non signalé par `model_version` |
+| 4 | La charge urgente augmente-t-elle ? | P1 monte lentement (724 → 767). **P2 s'effondre de 1 960 à 580 le 25/11** : anomalie de la source EPSS, non signalée par `model_version` (corrigée le 01/12, voir ci-dessous) |
 | 5 | Le volume de failles évolue-t-il ? | De ~2 400 CVE par mois en 2023 à plus de 15 000 fin 2026 ; CVSS v4 sur 25 à 43 % des fiches |
 | 6 | Quelles failles deviennent dangereuses avant d'être exploitées ? | Des hausses d'EPSS de 30 à 84 points en 7 jours ; 102 des 118 alertes sont déjà en P2 |
 | 7 | 🔷 Qu'est-ce qui a changé depuis le calcul précédent ? (**voyage dans le temps**) | 221 761 lignes identiques, 14 CVE nouvelles ; aucun changement de niveau, prouvé |
 | 8 | 🔷 L'EPSS v4 a-t-il bouleversé les priorités ? (**historisation**) | Le 17/03/2025, 58 289 CVE bougent (×700) et 6 379 changent de niveau |
 
-**Constat inattendu (scénario 4).** Le 25/11/2026, toute la distribution EPSS a changé :
-- l'EPSS moyen passe de 0,0259 à 0,0236 ;
-- le 99e centile passe de 0,53 à 0,41.
+**Constat inattendu (scénario 4) : une anomalie temporaire de la source EPSS.** Le rapport des scénarios est figé au 26/11/2026 ; le suivi quotidien a permis de compléter l'histoire :
 
-La version de modèle annoncée, elle, est restée `v2026.06.15`. Notre indicateur `model_changed` ne pouvait donc pas le voir. Il faudrait ajouter une règle qualité **au niveau du lot**, qui comparerait la distribution du jour à celle de la veille et alerterait en cas d'écart anormal.
+| Période | EPSS moyen | CVE à EPSS ≥ 10 % | 99e centile | CVE en P2 |
+|---|---|---|---|---|
+| jusqu'au 24/11 | 0,0259 | ~17 600 | 0,53 | ~1 900 |
+| du 25 au 30/11 | 0,0236 | ~15 100 | 0,41 | ~585 |
+| à partir du 01/12 | 0,0257 | ~17 800 | 0,53 | ~1 995 |
+
+Pendant toute la période, la version de modèle annoncée est restée `v2026.06.15`. Notre indicateur `model_changed` ne pouvait donc pas voir cette anomalie. Il faudrait une règle qualité **au niveau du lot**, qui comparerait la distribution du jour à celle de la veille et alerterait sur un écart anormal. Une file P2 divisée par trois pendant six jours, sans que la menace change, montre ce qu'une donnée source silencieusement fausse coûte à une équipe.
+
+## Lancement automatique chaque jour
+
+Le pipeline traite des **lots** : il ne télécharge et ne recalcule que les nouveautés (le jour EPSS, les deltas CVE horaires, le catalogue KEV). Ce n'est pas du temps réel, mais un classement quotidien suffit pour planifier des correctifs.
+
+`scripts/run_daily.ps1` enchaîne trois étapes :
+1. il démarre Docker Desktop et SeaweedFS s'ils ne tournent pas ;
+2. il lance `python pipeline.py run` ;
+3. il régénère les fichiers du tableau de bord.
+
+Chaque lancement écrit son journal dans `logs\pipeline_AAAA-MM-JJ.log`. Ce dossier n'est jamais versionné.
+
+Pour le lancer à la main :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_daily.ps1
+```
+
+**Planification sous Windows.** Une tâche « VulnWatch - pipeline quotidien » lance ce script tous les jours à 20 h, y compris sur batterie. Si le PC était éteint à cette heure-là, elle se lance au démarrage suivant. Pour la créer sur un autre poste (sans droits administrateur) :
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PWD\scripts\run_daily.ps1`"" -WorkingDirectory $PWD
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+Register-ScheduledTask -TaskName "VulnWatch - pipeline quotidien" -Action $action -Trigger (New-ScheduledTaskTrigger -Daily -At 20:00) -Settings $settings
+```
+
+Pour la gérer :
+- la voir ou la modifier : Planificateur de tâches → Bibliothèque ;
+- la supprimer : `Unregister-ScheduledTask -TaskName "VulnWatch - pipeline quotidien"`.
+
+**Sous Linux ou macOS**, une ligne `cron` fait la même chose (`crontab -e`) :
+
+```
+0 20 * * * cd /chemin/VulnWatch && .venv/bin/python pipeline.py run >> logs/pipeline.log 2>&1
+```
+
+**Limite.** La tâche ne tourne que si l'ordinateur est allumé et la session ouverte. Docker Desktop a besoin de la session utilisateur. En production, ce rôle reviendrait à un orchestrateur (Airflow, par exemple) sur un serveur.
 
 ## Avancement
 
