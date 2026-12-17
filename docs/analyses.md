@@ -1,6 +1,6 @@
 # Scénarios d'analyse
 
-_Généré le 26/11/2026 à 20:46 par `python pipeline.py analyses`. Toutes les requêtes portent sur la couche **gold** uniquement. Dernier jour classé : **2026-11-26** ; gold.patch_priority en version 4 (version précédente comparée : 3). Les résultats complets sont dans `analyses/results/` (CSV, séparateur « ; »)._
+_Généré le 06/12/2026 à 18:47 par `python pipeline.py analyses`. Toutes les requêtes portent sur la couche **gold** uniquement. Dernier jour classé : **2026-12-02** ; gold.patch_priority en version 0 (version précédente comparée : None). Les résultats complets sont dans `analyses/results/` (CSV, séparateur « ; »)._
 
 ## 1. Quelles failles corriger en priorité aujourd'hui ?
 
@@ -16,26 +16,26 @@ FROM gold.patch_priority WHERE snapshot_date = DATE '<dernier jour>' ORDER BY ra
 
 | rang | cve_id | editeur | niveau | score | cvss | epss | exploitee | rancongiciel | delai_j | titre |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | CVE-2024-3400 | Palo Alto Networks | P1 | 100 | 10 | 0.93 | oui | oui | 7 | PAN-OS: Arbitrary File Creation Leads to OS Command Injection Vulnerab |
-| 2 | CVE-2023-35082 | Ivanti | P1 | 100 | 10 | 0.903 | oui | oui | 7 | — |
-| 3 | CVE-2023-46604 | Apache Software Foundation | P1 | 100 | 10 | 0.893 | oui | oui | 7 | Apache ActiveMQ, Apache ActiveMQ Legacy OpenWire Module: Unbounded des |
-| 4 | CVE-2023-35078 | Ivanti | P1 | 100 | 10 | 0.853 | oui | oui | 7 | — |
-| 5 | CVE-2023-22527 | Atlassian | P1 | 100 | 10 | 0.838 | oui | oui | 7 | — |
-| 6 | CVE-2023-22515 | Atlassian | P1 | 100 | 10 | 0.792 | oui | oui | 7 | — |
-| 7 | CVE-2024-51378 | CyberPersons | P1 | 100 | 10 | 0.777 | oui | oui | 7 | — |
-| 8 | CVE-2024-1709 | ConnectWise | P1 | 100 | 10 | 0.746 | oui | oui | 7 | Authentication bypass using an alternate path or channel |
-| 9 | CVE-2023-40044 | Progress Software Corporation | P1 | 100 | 10 | 0.704 | oui | oui | 7 | WS_FTP Server Ad Hoc Transfer Module .NET Deserialization Vulnerabilit |
-| 10 | CVE-2023-22518 | Atlassian | P1 | 100 | 10 | 0.66 | oui | oui | 7 | — |
-| 11 | CVE-2024-51567 | CyberPersons | P1 | 100 | 10 | 0.606 | oui | oui | 7 | — |
-| 12 | CVE-2025-55182 | Meta | P1 | 100 | 10 | 0.538 | oui | oui | 7 | — |
-| 13 | CVE-2025-10035 | Fortra | P1 | 100 | 10 | 0.337 | oui | oui | 7 | Deserialization Vulnerability in GoAnywhere MFT's License Servlet |
-| 14 | CVE-2025-31324 | SAP_SE | P1 | 100 | 10 | 0.229 | oui | oui | 7 | Missing Authorization check in SAP NetWeaver (Visual Composer developm |
-| 15 | CVE-2026-20131 | Cisco | P1 | 100 | 10 | 0.191 | oui | oui | 7 | Cisco Secure Firewall Management Center Software Remote Code Execution |
-| 16 | CVE-2025-52691 | SmarterTools | P1 | 100 | 10 | 0.137 | oui | oui | 7 | Upload Arbitrary Files |
-| 17 | CVE-2026-15409 | SonicWall | P1 | 100 | 10 | 0.068 | oui | oui | 7 | — |
-| 18 | CVE-2024-57726 | SimpleHelp | P1 | 99 | 9.9 | 0.163 | oui | oui | 7 | — |
-| 19 | CVE-2026-1731 | BeyondTrust | P1 | 99 | 9.9 | 0.094 | oui | oui | 7 | Remote code execution vulnerability in BeyondTrust Remote Support (RS) |
-| 20 | CVE-2024-23692 | rejetto | P1 | 98 | 9.8 | 0.978 | oui | oui | 7 | Rejetto HTTP File Server 2.3m Unauthenticated RCE |
+| 1 | CVE-2023-22518 | Atlassian | P1 | 100 | 10 | 1 | oui | oui | 7 | — |
+| 2 | CVE-2023-22527 | Atlassian | P1 | 100 | 10 | 1 | oui | oui | 7 | — |
+| 3 | CVE-2023-35078 | Ivanti | P1 | 100 | 10 | 1 | oui | oui | 7 | — |
+| 4 | CVE-2023-35082 | Ivanti | P1 | 100 | 10 | 1 | oui | oui | 7 | — |
+| 5 | CVE-2024-3400 | Palo Alto Networks | P1 | 100 | 10 | 1 | oui | oui | 7 | PAN-OS: Arbitrary File Creation Leads to OS Command Injection Vulnerab |
+| 6 | CVE-2023-22515 | Atlassian | P1 | 100 | 10 | 1 | oui | oui | 7 | — |
+| 7 | CVE-2023-46604 | Apache Software Foundation | P1 | 100 | 10 | 1 | oui | oui | 7 | Apache ActiveMQ, Apache ActiveMQ Legacy OpenWire Module: Unbounded des |
+| 8 | CVE-2024-1709 | ConnectWise | P1 | 100 | 10 | 1 | oui | oui | 7 | Authentication bypass using an alternate path or channel |
+| 9 | CVE-2025-10035 | Fortra | P1 | 100 | 10 | 0.998 | oui | oui | 7 | Deserialization Vulnerability in GoAnywhere MFT's License Servlet |
+| 10 | CVE-2025-55182 | Meta | P1 | 100 | 10 | 0.997 | oui | oui | 7 | — |
+| 11 | CVE-2025-31324 | SAP_SE | P1 | 100 | 10 | 0.997 | oui | oui | 7 | Missing Authorization check in SAP NetWeaver (Visual Composer developm |
+| 12 | CVE-2026-20131 | Cisco | P1 | 100 | 10 | 0.945 | oui | oui | 7 | Cisco Secure Firewall Management Center Software Remote Code Execution |
+| 13 | CVE-2024-51378 | CyberPersons | P1 | 100 | 10 | 0.94 | oui | oui | 7 | — |
+| 14 | CVE-2026-15409 | SonicWall | P1 | 100 | 10 | 0.915 | oui | oui | 7 | — |
+| 15 | CVE-2023-40044 | Progress Software Corporation | P1 | 100 | 10 | 0.903 | oui | oui | 7 | WS_FTP Server Ad Hoc Transfer Module .NET Deserialization Vulnerabilit |
+| 16 | CVE-2025-52691 | SmarterTools | P1 | 100 | 10 | 0.866 | oui | oui | 7 | Upload Arbitrary Files |
+| 17 | CVE-2024-51567 | CyberPersons | P1 | 100 | 10 | 0.852 | oui | oui | 7 | — |
+| 18 | CVE-2026-1731 | BeyondTrust | P1 | 99 | 9.9 | 0.939 | oui | oui | 7 | Remote code execution vulnerability in BeyondTrust Remote Support (RS) |
+| 19 | CVE-2024-57726 | SimpleHelp | P1 | 99 | 9.9 | 0.664 | oui | oui | 7 | — |
+| 20 | CVE-2023-27350 | PaperCut | P1 | 98 | 9.8 | 1 | oui | oui | 7 | — |
 
 **Volume par niveau ce jour-là**
 
@@ -47,10 +47,10 @@ FROM gold.patch_priority WHERE snapshot_date = DATE '<dernier jour>' GROUP BY 1 
 
 | niveau | cve | score_moyen | delai_j |
 |---|---|---|---|
-| P1 | 767 | 83.9 | 7 |
-| P2 | 583 | 23.1 | 14 |
-| P3 | 41 526 | 1.3 | 30 |
-| P4 | 178 899 | 0.3 | 90 |
+| P1 | 772 | 83.9 | 7 |
+| P2 | 1 995 | 32.3 | 14 |
+| P3 | 34 593 | 1.5 | 30 |
+| P4 | 188 021 | 0.2 | 90 |
 
 **Interprétation.** Les 20 premières places sont toutes des failles déjà exploitées (P1), le plus souvent liées à des rançongiciels et notées 10/10 : CVE-2024-3400 (Palo Alto Networks), puis des failles Ivanti, Apache et Atlassian. Elles concernent des équipements exposés sur Internet (passerelles VPN, pare-feu, serveurs de collaboration), ce qui explique leur exploitation massive. Sur environ 222 000 CVE publiées depuis 2023, seules ~770 sont en P1 et ~580 en P2 : une équipe peut concentrer son effort sur 0,6 % des failles au lieu de suivre le seul score CVSS.
 
@@ -74,12 +74,12 @@ GROUP BY 1 ORDER BY CASE gravite WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2
 
 | gravite | cve | exploitees | pct_exploitees | pct_epss_10 | part_des_exploitees |
 |---|---|---|---|---|---|
-| CRITICAL | 21 507 | 320 | 1.49 | 2.58 | 41.7 |
-| HIGH | 80 046 | 334 | 0.42 | 0.39 | 43.5 |
-| MEDIUM | 95 148 | 106 | 0.11 | 0.18 | 13.8 |
-| LOW | 8 523 | 4 | 0.05 | 0.04 | 0.5 |
-| NONE | 113 | 0 | 0 | 0 | 0 |
-| SANS SCORE | 16 438 | 3 | 0.02 | 0.28 | 0.4 |
+| CRITICAL | 21 726 | 322 | 1.48 | 5.63 | 41.7 |
+| HIGH | 81 045 | 337 | 0.42 | 1.54 | 43.7 |
+| MEDIUM | 96 384 | 107 | 0.11 | 0.61 | 13.9 |
+| LOW | 8 705 | 4 | 0.05 | 0.18 | 0.5 |
+| NONE | 115 | 0 | 0 | 0 | 0 |
+| SANS SCORE | 17 406 | 2 | 0.01 | 0.85 | 0.3 |
 
 ![Exploitation réelle selon la gravité CVSS (dernier jour)](../analyses/results/02_cvss_suffit_il.svg)
 
@@ -103,21 +103,21 @@ ORDER BY risk_rank
 
 | rang | editeur | cve | critiques | exploitees | rancongiciel | p1 | p2 | risque | part_du_risque_pct |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Microsoft | 8 977 | 436 | 118 | 22 | 118 | 16 | 1.495e+04 | 8.5 |
-| 2 | Google | 6 894 | 629 | 41 | 0 | 41 | 2 | 5 159 | 2.9 |
-| 3 | Linux | 18 813 | 878 | 16 | 1 | 16 | 1 | 4 928 | 2.8 |
-| 4 | Apple | 2 979 | 218 | 44 | 0 | 44 | 0 | 4 395 | 2.5 |
-| 5 | Ivanti | 411 | 96 | 28 | 8 | 28 | 15 | 3 657 | 2.1 |
-| 6 | Cisco | 1 271 | 125 | 36 | 3 | 36 | 2 | 3 624 | 2.1 |
-| 7 | Apache Software Foundation | 2 314 | 433 | 13 | 1 | 13 | 24 | 3 359 | 1.9 |
-| 8 | Adobe | 3 509 | 203 | 17 | 2 | 17 | 3 | 3 133 | 1.8 |
-| 9 | D-Link | 819 | 103 | 5 | 0 | 5 | 16 | 2 748 | 1.6 |
-| 10 | Fortinet | 779 | 70 | 23 | 6 | 23 | 7 | 2 506 | 1.4 |
-| 11 | Oracle Corporation | 5 711 | 732 | 10 | 3 | 10 | 1 | 2 505 | 1.4 |
-| 12 | IBM | 3 414 | 278 | 3 | 1 | 3 | 1 | 1 539 | 0.9 |
-| 13 | Citrix | 70 | 14 | 16 | 3 | 16 | 0 | 1 383 | 0.8 |
-| 14 | Tenda | 824 | 55 | 0 | 0 | 0 | 0 | 1 281 | 0.7 |
-| 15 | Red Hat | 2 322 | 81 | 1 | 0 | 1 | 7 | 1 233 | 0.7 |
+| 1 | Microsoft | 8 977 | 436 | 118 | 22 | 118 | 138 | 1.973e+04 | 9.5 |
+| 2 | Ivanti | 411 | 96 | 28 | 8 | 28 | 75 | 5 803 | 2.8 |
+| 3 | Google | 6 979 | 638 | 41 | 0 | 41 | 28 | 5 750 | 2.8 |
+| 4 | Apache Software Foundation | 2 367 | 436 | 13 | 1 | 13 | 53 | 5 529 | 2.6 |
+| 5 | Linux | 20 073 | 893 | 16 | 1 | 16 | 14 | 4 848 | 2.3 |
+| 6 | Apple | 2 979 | 218 | 44 | 0 | 44 | 0 | 4 467 | 2.1 |
+| 7 | Cisco | 1 271 | 125 | 36 | 3 | 36 | 27 | 4 211 | 2 |
+| 8 | Adobe | 3 510 | 203 | 17 | 2 | 17 | 31 | 3 863 | 1.9 |
+| 9 | D-Link | 846 | 126 | 5 | 0 | 5 | 28 | 3 287 | 1.6 |
+| 10 | Fortinet | 779 | 70 | 23 | 6 | 23 | 16 | 3 047 | 1.5 |
+| 11 | Oracle Corporation | 5 711 | 732 | 10 | 3 | 10 | 5 | 2 578 | 1.2 |
+| 12 | xwiki | 196 | 114 | 1 | 0 | 1 | 24 | 2 044 | 1 |
+| 13 | Red Hat | 2 402 | 87 | 1 | 0 | 1 | 13 | 1 569 | 0.8 |
+| 14 | SolarWinds | 170 | 54 | 7 | 1 | 7 | 16 | 1 464 | 0.7 |
+| 15 | Citrix | 70 | 14 | 16 | 3 | 16 | 0 | 1 421 | 0.7 |
 
 ![Les 15 éditeurs au risque cumulé le plus élevé (dernier jour)](../analyses/results/03_editeurs_a_risque.svg)
 
@@ -140,32 +140,32 @@ GROUP BY 1 ORDER BY 1
 
 | jour | p1 | p2 | urgentes |
 |---|---|---|---|
-| 2026-10-28 | 724 | 1 834 | 2 558 |
-| 2026-10-29 | 726 | 1 834 | 2 560 |
-| 2026-10-30 | 727 | 1 835 | 2 562 |
-| 2026-10-31 | 727 | 1 835 | 2 562 |
-| 2026-11-01 | 727 | 1 835 | 2 562 |
-| 2026-11-02 | 727 | 1 835 | 2 562 |
-| 2026-11-03 | 729 | 1 836 | 2 565 |
-| 2026-11-04 | 730 | 1 837 | 2 567 |
-| 2026-11-05 | 730 | 1 836 | 2 566 |
-| 2026-11-06 | 731 | 1 837 | 2 568 |
-| 2026-11-07 | 731 | 1 840 | 2 571 |
-| 2026-11-08 | 731 | 1 841 | 2 572 |
-| 2026-11-09 | 735 | 1 848 | 2 583 |
-| 2026-11-10 | 741 | 1 851 | 2 592 |
-| 2026-11-11 | 741 | 1 851 | 2 592 |
-| 2026-11-12 | 741 | 1 852 | 2 593 |
-| 2026-11-13 | 743 | 1 858 | 2 601 |
-| 2026-11-14 | 743 | 1 862 | 2 605 |
-| 2026-11-15 | 743 | 1 863 | 2 606 |
-| 2026-11-16 | 743 | 1 864 | 2 607 |
-| 2026-11-17 | 744 | 1 866 | 2 610 |
-| 2026-11-18 | 748 | 1 868 | 2 616 |
-| 2026-11-19 | 748 | 1 871 | 2 619 |
-| 2026-11-20 | 752 | 1 875 | 2 627 |
-| 2026-11-21 | 752 | 1 884 | 2 636 |
-| … 5 lignes de plus dans `analyses/results/04_charge_de_travail_1.csv` |
+| 2026-11-04 | 730 | 1 836 | 2 566 |
+| 2026-11-05 | 730 | 1 835 | 2 565 |
+| 2026-11-06 | 731 | 1 836 | 2 567 |
+| 2026-11-07 | 731 | 1 839 | 2 570 |
+| 2026-11-08 | 731 | 1 840 | 2 571 |
+| 2026-11-09 | 735 | 1 847 | 2 582 |
+| 2026-11-10 | 741 | 1 850 | 2 591 |
+| 2026-11-11 | 741 | 1 850 | 2 591 |
+| 2026-11-12 | 741 | 1 851 | 2 592 |
+| 2026-11-13 | 743 | 1 857 | 2 600 |
+| 2026-11-14 | 743 | 1 861 | 2 604 |
+| 2026-11-15 | 743 | 1 862 | 2 605 |
+| 2026-11-16 | 743 | 1 863 | 2 606 |
+| 2026-11-17 | 744 | 1 865 | 2 609 |
+| 2026-11-18 | 748 | 1 867 | 2 615 |
+| 2026-11-19 | 748 | 1 870 | 2 618 |
+| 2026-11-20 | 752 | 1 874 | 2 626 |
+| 2026-11-21 | 752 | 1 883 | 2 635 |
+| 2026-11-22 | 752 | 1 884 | 2 636 |
+| 2026-11-23 | 754 | 1 884 | 2 638 |
+| 2026-11-24 | 756 | 1 959 | 2 715 |
+| 2026-11-25 | 766 | 580 | 1 346 |
+| 2026-11-26 | 767 | 583 | 1 350 |
+| 2026-11-27 | 768 | 586 | 1 354 |
+| 2026-11-28 | 768 | 588 | 1 356 |
+| … 4 lignes de plus dans `analyses/results/04_charge_de_travail_1.csv` |
 
 ![Nombre de CVE en P1 et P2 par jour (30 derniers jours)](../analyses/results/04_charge_de_travail_1.svg)
 
@@ -184,7 +184,7 @@ FROM f
 
 | devenues_urgentes | plus_urgentes | restees_urgentes |
 |---|---|---|
-| 233 | 1 447 | 1 117 |
+| 206 | 11 | 2 561 |
 
 **Interprétation.** P1 croît lentement et régulièrement (724 → 767 en 30 jours) : une faille entre dans KEV, elle n'en sort pas. P2 reste vers 1 850 jusqu'au 24/11, puis s'effondre à ~580 le 25/11. Ce n'est pas la menace qui a baissé : ce jour-là, la distribution EPSS entière a changé (EPSS moyen 0,0259 → 0,0236, 99e centile 0,53 → 0,41) alors que la version de modèle annoncée est restée v2026.06.15. Un recalibrage non signalé peut donc vider ou remplir la file urgente du jour au lendemain : il faut surveiller la distribution des scores, pas seulement l'étiquette du modèle.
 
@@ -229,7 +229,7 @@ FROM gold.cve_trend_monthly ORDER BY published_month
 | 2024-11 | 4 054 | 365 | 9 | 14.45 | 16 | 0.395 | 22 |
 | 2024-12 | 3 433 | 297 | 8.7 | 15.53 | 11 | 0.32 | 18 |
 | 2025-01 | 4 273 | 379 | 8.9 | 11.63 | 17 | 0.398 | 15 |
-| … 22 lignes de plus dans `analyses/results/05_tendance_mensuelle.csv` |
+| … 23 lignes de plus dans `analyses/results/05_tendance_mensuelle.csv` |
 
 ![Publications mensuelles depuis 2023](../analyses/results/05_tendance_mensuelle.svg)
 
@@ -252,21 +252,21 @@ ORDER BY drift_7d DESC LIMIT 15
 
 | cve_id | cvss | epss_j_7 | epss_jour | hausse_7j | jour | titre |
 |---|---|---|---|---|---|---|
-| CVE-2026-98432 | 9.8 | 0.008 | 0.848 | 0.841 | 2026-11-26 | ipv4: free inet_opt and ireq_opt after an RCU grace period |
-| CVE-2024-23624 | 9.6 | 0.071 | 0.695 | 0.624 | 2026-11-26 | D-Link DAP-1650 gena.cgi SUBSCRIBE Command Injection Vulnera |
-| CVE-2024-23625 | 9.6 | 0.073 | 0.695 | 0.622 | 2026-11-26 | D-Link DAP-1650 SUBSCRIBE Callback Command Injection Vulnera |
-| CVE-2013-10050 | 8.7 | 0.133 | 0.752 | 0.619 | 2026-11-26 | D-Link Devices tools_vct.xgi Authenticated RCE |
-| CVE-2026-114938 | 8.1 | 0.008 | 0.593 | 0.585 | 2026-11-26 | — |
-| CVE-2026-110264 | 10 | 0.013 | 0.54 | 0.527 | 2026-11-26 | Integer Overflow or Wraparound in GitLab |
-| CVE-2023-4873 | 6.3 | 0.221 | 0.713 | 0.492 | 2026-11-26 | Byzoro Smart S45F Multi-Service Secure Gateway Intelligent M |
-| CVE-2010-20121 | 9.3 | 0.051 | 0.54 | 0.489 | 2026-11-26 | EasyFTP Server <= 1.7.0.11 CWD Command Stack Buffer Overflow |
-| CVE-2025-34117 | 9.3 | 0.208 | 0.694 | 0.486 | 2026-11-26 | Netcore / Netis Routers RCE via UDP Port 53413 Backdoor |
-| CVE-2026-123007 | 9.2 | 0.064 | 0.456 | 0.392 | 2026-11-26 | NGINX ngx_http_v2_module vulnerability |
-| CVE-2025-34102 | 9.3 | 0.095 | 0.485 | 0.39 | 2026-11-26 | CryptoLog Unauthenticated RCE via SQL Injection and Command  |
-| CVE-2013-10048 | 9.3 | 0.166 | 0.513 | 0.347 | 2026-11-26 | D-Link Devices command.php Unauthenticated RCE |
-| CVE-2013-10059 | 8.6 | 0.259 | 0.598 | 0.339 | 2026-11-26 | D-Link Routers tools_vct.htm OS Command Injection |
-| CVE-2024-12847 | 9.8 | 0.304 | 0.638 | 0.335 | 2026-11-26 | NETGEAR DGN setup.cgi OS Command Injection |
-| CVE-2025-34086 | 7.5 | 0.043 | 0.375 | 0.332 | 2026-11-26 | Bolt CMS Authenticated Remote Code Execution via Profile Inj |
+| CVE-2026-43284 | 8.8 | 0.025 | 0.992 | 0.968 | 2026-12-02 | xfrm: esp: avoid in-place decrypt on shared skb frags |
+| CVE-2023-2442 | 8.7 | 0.009 | 0.961 | 0.951 | 2026-12-02 | — |
+| CVE-2022-2024 | 9.8 | 0.042 | 0.978 | 0.936 | 2026-12-02 | OS Command Injection in gogs/gogs |
+| CVE-2023-24941 | 9.8 | 0.019 | 0.947 | 0.927 | 2026-12-02 | Windows Network File System Remote Code Execution Vulnerabil |
+| CVE-2023-28341 | 6.1 | 0.062 | 0.987 | 0.925 | 2026-12-02 | — |
+| CVE-2025-27636 | 5.6 | 0.047 | 0.971 | 0.923 | 2026-12-02 | Apache Camel: Camel Message Header Injection via Improper Fi |
+| CVE-2023-0992 | 7.2 | 0.007 | 0.93 | 0.923 | 2026-12-02 | Shield Security <= 17.0.17 - Unauthenticated Stored Cross-Si |
+| CVE-2023-2948 | 8.3 | 0.048 | 0.967 | 0.92 | 2026-12-02 | Cross-site Scripting (XSS) - Generic in openemr/openemr |
+| CVE-2026-43500 | 7.8 | 0.026 | 0.941 | 0.915 | 2026-12-02 | rxrpc: Also unshare DATA/RESPONSE packets when paged frags a |
+| CVE-2023-0050 | 8.7 | 0.01 | 0.924 | 0.914 | 2026-12-02 | — |
+| CVE-2023-35708 | — | 0.053 | 0.967 | 0.913 | 2026-12-02 | — |
+| CVE-2023-35628 | 8.1 | 0.02 | 0.928 | 0.908 | 2026-12-02 | Windows MSHTML Platform Remote Code Execution Vulnerability |
+| CVE-2023-36934 | — | 0.044 | 0.952 | 0.908 | 2026-12-02 | — |
+| CVE-2025-53771 | 6.5 | 0.092 | 0.999 | 0.907 | 2026-12-02 | Microsoft SharePoint Server Spoofing Vulnerability |
+| CVE-2023-28302 | 7.5 | 0.024 | 0.926 | 0.901 | 2026-12-02 | Microsoft Message Queuing (MSMQ) Denial of Service Vulnerabi |
 
 **Ces alertes sont-elles déjà en P1/P2 ?**
 
@@ -280,8 +280,8 @@ GROUP BY 1 ORDER BY 1
 
 | niveau | cve |
 |---|---|
-| P2 | 102 |
-| P3 | 16 |
+| P2 | 1 611 |
+| P3 | 542 |
 
 **Interprétation.** Des CVE voient leur probabilité d'exploitation bondir de 30 à 84 points en une semaine sans être encore dans KEV (en tête : une faille du noyau Linux, puis des équipements D-Link, Netgear, GitLab, NGINX) : ce sont les signaux faibles qu'une équipe sécurité veut voir avant les attaquants. Ces hausses ont eu lieu malgré le recalibrage du 25/11 qui a fait BAISSER la plupart des scores : elles sont donc d'autant plus significatives. Sur 118 CVE en forte hausse (≥ 10 points), 102 sont déjà en P2 ; les 16 restées en P3 ont un CVSS modéré et méritent un examen manuel.
 
@@ -291,55 +291,9 @@ GROUP BY 1 ORDER BY 1
 
 > **Fonctionnalité lakehouse démontrée :** voyage dans le temps (time travel) sur gold.patch_priority
 
-**Changements de niveau entre la version précédente et la version actuelle (même jour)**
+**Changements de niveau entre la version précédente et la version actuelle (même jour)** — _non calculable : pp_prev absent(e) (pas encore assez de données)._
 
-```sql
-WITH a AS (SELECT * FROM gold.patch_priority VERSION AS OF <précédente>), b AS (SELECT * FROM gold.patch_priority WHERE snapshot_date = DATE '<dernier jour>')
-SELECT CASE WHEN a.cve_id IS NULL THEN 'nouvelle CVE'
-            WHEN b.cve_id IS NULL THEN 'CVE retirée'
-            WHEN a.priority_tier <> b.priority_tier THEN a.priority_tier || ' → ' || b.priority_tier
-            WHEN a.priority_score <> b.priority_score THEN 'score modifié, même niveau'
-            ELSE 'inchangée' END AS changement,
-       count(*) AS cve
-FROM a FULL JOIN b USING (cve_id) GROUP BY 1 ORDER BY 2 DESC
-```
-
-| changement | cve |
-|---|---|
-| inchangée | 221 761 |
-| nouvelle CVE | 14 |
-
-**Exemples : la cause est lue dans les colonnes (CVSS corrigé, EPSS, KEV)**
-
-```sql
-WITH a AS (SELECT * FROM gold.patch_priority VERSION AS OF <précédente>), b AS (SELECT * FROM gold.patch_priority WHERE snapshot_date = DATE '<dernier jour>')
-SELECT b.cve_id, a.priority_tier AS niveau_avant, b.priority_tier AS niveau_apres,
-       a.cvss_score AS cvss_avant, b.cvss_score AS cvss_apres,
-       round(a.epss, 3) AS epss_avant, round(b.epss, 3) AS epss_apres,
-       CASE WHEN a.cve_id IS NULL THEN 'CVE publiée depuis'
-            WHEN a.cvss_score IS DISTINCT FROM b.cvss_score THEN 'fiche CVE corrigée'
-            WHEN a.in_kev <> b.in_kev THEN 'entrée dans KEV'
-            WHEN a.epss IS DISTINCT FROM b.epss THEN 'EPSS recalculé'
-            ELSE 'autre' END AS cause
-FROM b LEFT JOIN a USING (cve_id)
-WHERE a.cve_id IS NULL OR a.priority_tier <> b.priority_tier OR a.priority_score <> b.priority_score
-ORDER BY (a.cve_id IS NULL), b.priority_tier, b.priority_score DESC LIMIT 12
-```
-
-| cve_id | niveau_avant | niveau_apres | cvss_avant | cvss_apres | epss_avant | epss_apres | cause |
-|---|---|---|---|---|---|---|---|
-| CVE-2026-134488 | — | P4 | — | 7.5 | — | — | CVE publiée depuis |
-| CVE-2026-135038 | — | P4 | — | 7.5 | — | — | CVE publiée depuis |
-| CVE-2026-134713 | — | P4 | — | 7.1 | — | — | CVE publiée depuis |
-| CVE-2026-134712 | — | P4 | — | 7.1 | — | — | CVE publiée depuis |
-| CVE-2026-134955 | — | P4 | — | 7.1 | — | — | CVE publiée depuis |
-| CVE-2026-137436 | — | P4 | — | 6.9 | — | — | CVE publiée depuis |
-| CVE-2026-137437 | — | P4 | — | 6.9 | — | — | CVE publiée depuis |
-| CVE-2026-135039 | — | P4 | — | 7.1 | — | — | CVE publiée depuis |
-| CVE-2026-134714 | — | P4 | — | 7.5 | — | — | CVE publiée depuis |
-| CVE-2026-120353 | — | P4 | — | — | — | — | CVE publiée depuis |
-| CVE-2026-134470 | — | P4 | — | 7.1 | — | — | CVE publiée depuis |
-| CVE-2026-135037 | — | P4 | — | 7.1 | — | — | CVE publiée depuis |
+**Exemples : la cause est lue dans les colonnes (CVSS corrigé, EPSS, KEV)** — _non calculable : pp_prev absent(e) (pas encore assez de données)._
 
 **Interprétation.** En relisant la version précédente de gold.patch_priority (voyage dans le temps), on constate qu'entre les deux derniers calculs du 26/11 les 221 761 lignes du jour sont identiques et que 14 CVE nouvelles, publiées par les deltas de 17 h et 19 h, sont entrées en P4. Aucun niveau n'a changé : on peut l'affirmer avec preuve, pas seulement le supposer. C'est la réponse à un auditeur ou à un responsable qui demande « qu'est-ce qui a changé dans nos priorités depuis ce matin, et pourquoi ? » ; sans historisation, la table aurait simplement été écrasée et la question resterait sans réponse.
 

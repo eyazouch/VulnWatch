@@ -1,21 +1,21 @@
 ﻿rang;cve_id;editeur;niveau;score;cvss;epss;exploitee;rancongiciel;delai_j;titre
-1;CVE-2024-3400;Palo Alto Networks;P1;100.0;10.0;0.93;True;True;7;PAN-OS: Arbitrary File Creation Leads to OS Command Injection Vulnerab
-2;CVE-2023-35082;Ivanti;P1;100.0;10.0;0.903;True;True;7;
-3;CVE-2023-46604;Apache Software Foundation;P1;100.0;10.0;0.893;True;True;7;Apache ActiveMQ, Apache ActiveMQ Legacy OpenWire Module: Unbounded des
-4;CVE-2023-35078;Ivanti;P1;100.0;10.0;0.853;True;True;7;
-5;CVE-2023-22527;Atlassian;P1;100.0;10.0;0.838;True;True;7;
-6;CVE-2023-22515;Atlassian;P1;100.0;10.0;0.792;True;True;7;
-7;CVE-2024-51378;CyberPersons;P1;100.0;10.0;0.777;True;True;7;
-8;CVE-2024-1709;ConnectWise;P1;100.0;10.0;0.746;True;True;7;Authentication bypass using an alternate path or channel
-9;CVE-2023-40044;Progress Software Corporation;P1;100.0;10.0;0.704;True;True;7;WS_FTP Server Ad Hoc Transfer Module .NET Deserialization Vulnerabilit
-10;CVE-2023-22518;Atlassian;P1;100.0;10.0;0.66;True;True;7;
-11;CVE-2024-51567;CyberPersons;P1;100.0;10.0;0.606;True;True;7;
-12;CVE-2025-55182;Meta;P1;100.0;10.0;0.538;True;True;7;
-13;CVE-2025-10035;Fortra;P1;100.0;10.0;0.337;True;True;7;Deserialization Vulnerability in GoAnywhere MFT's License Servlet
-14;CVE-2025-31324;SAP_SE;P1;100.0;10.0;0.229;True;True;7;Missing Authorization check in SAP NetWeaver (Visual Composer developm
-15;CVE-2026-20131;Cisco;P1;100.0;10.0;0.191;True;True;7;Cisco Secure Firewall Management Center Software Remote Code Execution
-16;CVE-2025-52691;SmarterTools;P1;100.0;10.0;0.137;True;True;7;Upload Arbitrary Files
-17;CVE-2026-15409;SonicWall;P1;100.0;10.0;0.068;True;True;7;
-18;CVE-2024-57726;SimpleHelp;P1;99.0;9.9;0.163;True;True;7;
-19;CVE-2026-1731;BeyondTrust;P1;99.0;9.9;0.094;True;True;7;Remote code execution vulnerability in BeyondTrust Remote Support (RS)
-20;CVE-2024-23692;rejetto;P1;98.0;9.8;0.978;True;True;7;Rejetto HTTP File Server 2.3m Unauthenticated RCE
+1;CVE-2023-22518;Atlassian;P1;100.0;10.0;1.0;True;True;7;
+2;CVE-2023-22527;Atlassian;P1;100.0;10.0;1.0;True;True;7;
+3;CVE-2023-35078;Ivanti;P1;100.0;10.0;1.0;True;True;7;
+4;CVE-2023-35082;Ivanti;P1;100.0;10.0;1.0;True;True;7;
+5;CVE-2024-3400;Palo Alto Networks;P1;100.0;10.0;1.0;True;True;7;PAN-OS: Arbitrary File Creation Leads to OS Command Injection Vulnerab
+6;CVE-2023-22515;Atlassian;P1;100.0;10.0;1.0;True;True;7;
+7;CVE-2023-46604;Apache Software Foundation;P1;100.0;10.0;1.0;True;True;7;Apache ActiveMQ, Apache ActiveMQ Legacy OpenWire Module: Unbounded des
+8;CVE-2024-1709;ConnectWise;P1;100.0;10.0;1.0;True;True;7;Authentication bypass using an alternate path or channel
+9;CVE-2025-10035;Fortra;P1;100.0;10.0;0.998;True;True;7;Deserialization Vulnerability in GoAnywhere MFT's License Servlet
+10;CVE-2025-55182;Meta;P1;100.0;10.0;0.997;True;True;7;
+11;CVE-2025-31324;SAP_SE;P1;100.0;10.0;0.997;True;True;7;Missing Authorization check in SAP NetWeaver (Visual Composer developm
+12;CVE-2026-20131;Cisco;P1;100.0;10.0;0.945;True;True;7;Cisco Secure Firewall Management Center Software Remote Code Execution
+13;CVE-2024-51378;CyberPersons;P1;100.0;10.0;0.94;True;True;7;
+14;CVE-2026-15409;SonicWall;P1;100.0;10.0;0.915;True;True;7;
+15;CVE-2023-40044;Progress Software Corporation;P1;100.0;10.0;0.903;True;True;7;WS_FTP Server Ad Hoc Transfer Module .NET Deserialization Vulnerabilit
+16;CVE-2025-52691;SmarterTools;P1;100.0;10.0;0.866;True;True;7;Upload Arbitrary Files
+17;CVE-2024-51567;CyberPersons;P1;100.0;10.0;0.852;True;True;7;
+18;CVE-2026-1731;BeyondTrust;P1;99.0;9.9;0.939;True;True;7;Remote code execution vulnerability in BeyondTrust Remote Support (RS)
+19;CVE-2024-57726;SimpleHelp;P1;99.0;9.9;0.664;True;True;7;
+20;CVE-2023-27350;PaperCut;P1;98.0;9.8;1.0;True;True;7;

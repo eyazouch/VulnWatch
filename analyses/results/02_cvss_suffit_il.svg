@@ -5,31 +5,31 @@
 <line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#e4e3df" stroke-width="1"/>
 <text x="56" y="312.0" font-size="11" fill="#52514e" text-anchor="end">0</text>
 <line x1="64" x2="856" y1="245.0" y2="245.0" stroke="#e4e3df" stroke-width="1"/>
-<text x="56" y="249.0" font-size="11" fill="#52514e" text-anchor="end">1</text>
+<text x="56" y="249.0" font-size="11" fill="#52514e" text-anchor="end">2</text>
 <line x1="64" x2="856" y1="182.0" y2="182.0" stroke="#e4e3df" stroke-width="1"/>
-<text x="56" y="186.0" font-size="11" fill="#52514e" text-anchor="end">2</text>
+<text x="56" y="186.0" font-size="11" fill="#52514e" text-anchor="end">4</text>
 <line x1="64" x2="856" y1="119.0" y2="119.0" stroke="#e4e3df" stroke-width="1"/>
-<text x="56" y="123.0" font-size="11" fill="#52514e" text-anchor="end">3</text>
+<text x="56" y="123.0" font-size="11" fill="#52514e" text-anchor="end">6</text>
 <line x1="64" x2="856" y1="56.0" y2="56.0" stroke="#e4e3df" stroke-width="1"/>
-<text x="56" y="60.0" font-size="11" fill="#52514e" text-anchor="end">4</text>
+<text x="56" y="60.0" font-size="11" fill="#52514e" text-anchor="end">8</text>
 <text x="130.0" y="324" font-size="11" fill="#52514e" text-anchor="middle">CRITICAL</text>
 <text x="262.0" y="324" font-size="11" fill="#52514e" text-anchor="middle">HIGH</text>
 <text x="394.0" y="324" font-size="11" fill="#52514e" text-anchor="middle">MEDIUM</text>
 <text x="526.0" y="324" font-size="11" fill="#52514e" text-anchor="middle">LOW</text>
 <text x="658.0" y="324" font-size="11" fill="#52514e" text-anchor="middle">NONE</text>
 <text x="790.0" y="324" font-size="11" fill="#52514e" text-anchor="middle">SANS SCORE</text>
-<path d="M101.0,308.0 V218.1 Q101.0,214.1 105.0,214.1 H125.0 Q129.0,214.1 129.0,218.1 V308.0 Z" fill="#2a78d6"><title>CRITICAL — pct_exploitees : 1,49</title></path>
-<path d="M233.0,308.0 V285.5 Q233.0,281.5 237.0,281.5 H257.0 Q261.0,281.5 261.0,285.5 V308.0 Z" fill="#2a78d6"><title>HIGH — pct_exploitees : 0,42</title></path>
-<path d="M365.0,308.0 V305.1 Q365.0,301.1 369.0,301.1 H389.0 Q393.0,301.1 393.0,305.1 V308.0 Z" fill="#2a78d6"><title>MEDIUM — pct_exploitees : 0,11</title></path>
-<path d="M497.0,308.0 V308.0 Q497.0,304.9 500.1,304.9 H521.9 Q525.0,304.9 525.0,308.0 V308.0 Z" fill="#2a78d6"><title>LOW — pct_exploitees : 0,05</title></path>
+<path d="M101.0,308.0 V265.4 Q101.0,261.4 105.0,261.4 H125.0 Q129.0,261.4 129.0,265.4 V308.0 Z" fill="#2a78d6"><title>CRITICAL — pct_exploitees : 1,48</title></path>
+<path d="M233.0,308.0 V298.8 Q233.0,294.8 237.0,294.8 H257.0 Q261.0,294.8 261.0,298.8 V308.0 Z" fill="#2a78d6"><title>HIGH — pct_exploitees : 0,42</title></path>
+<path d="M365.0,308.0 V308.0 Q365.0,304.5 368.5,304.5 H389.5 Q393.0,304.5 393.0,308.0 V308.0 Z" fill="#2a78d6"><title>MEDIUM — pct_exploitees : 0,11</title></path>
+<path d="M497.0,308.0 V308.0 Q497.0,306.4 498.6,306.4 H523.4 Q525.0,306.4 525.0,308.0 V308.0 Z" fill="#2a78d6"><title>LOW — pct_exploitees : 0,05</title></path>
 <path d="M629.0,308.0 V308.0 Q629.0,308.0 629.0,308.0 H657.0 Q657.0,308.0 657.0,308.0 V308.0 Z" fill="#2a78d6"><title>NONE — pct_exploitees : 0</title></path>
-<path d="M761.0,308.0 V308.0 Q761.0,306.7 762.3,306.7 H787.7 Q789.0,306.7 789.0,308.0 V308.0 Z" fill="#2a78d6"><title>SANS SCORE — pct_exploitees : 0,02</title></path>
-<path d="M131.0,308.0 V149.5 Q131.0,145.5 135.0,145.5 H155.0 Q159.0,145.5 159.0,149.5 V308.0 Z" fill="#eb6834"><title>CRITICAL — pct_epss_10 : 2,58</title></path>
-<path d="M263.0,308.0 V287.4 Q263.0,283.4 267.0,283.4 H287.0 Q291.0,283.4 291.0,287.4 V308.0 Z" fill="#eb6834"><title>HIGH — pct_epss_10 : 0,39</title></path>
-<path d="M395.0,308.0 V300.7 Q395.0,296.7 399.0,296.7 H419.0 Q423.0,296.7 423.0,300.7 V308.0 Z" fill="#eb6834"><title>MEDIUM — pct_epss_10 : 0,18</title></path>
-<path d="M527.0,308.0 V308.0 Q527.0,305.5 529.5,305.5 H552.5 Q555.0,305.5 555.0,308.0 V308.0 Z" fill="#eb6834"><title>LOW — pct_epss_10 : 0,04</title></path>
+<path d="M761.0,308.0 V308.0 Q761.0,307.7 761.3,307.7 H788.7 Q789.0,307.7 789.0,308.0 V308.0 Z" fill="#2a78d6"><title>SANS SCORE — pct_exploitees : 0,01</title></path>
+<path d="M131.0,308.0 V134.7 Q131.0,130.7 135.0,130.7 H155.0 Q159.0,130.7 159.0,134.7 V308.0 Z" fill="#eb6834"><title>CRITICAL — pct_epss_10 : 5,63</title></path>
+<path d="M263.0,308.0 V263.5 Q263.0,259.5 267.0,259.5 H287.0 Q291.0,259.5 291.0,263.5 V308.0 Z" fill="#eb6834"><title>HIGH — pct_epss_10 : 1,54</title></path>
+<path d="M395.0,308.0 V292.8 Q395.0,288.8 399.0,288.8 H419.0 Q423.0,288.8 423.0,292.8 V308.0 Z" fill="#eb6834"><title>MEDIUM — pct_epss_10 : 0,61</title></path>
+<path d="M527.0,308.0 V306.3 Q527.0,302.3 531.0,302.3 H551.0 Q555.0,302.3 555.0,306.3 V308.0 Z" fill="#eb6834"><title>LOW — pct_epss_10 : 0,18</title></path>
 <path d="M659.0,308.0 V308.0 Q659.0,308.0 659.0,308.0 H687.0 Q687.0,308.0 687.0,308.0 V308.0 Z" fill="#eb6834"><title>NONE — pct_epss_10 : 0</title></path>
-<path d="M791.0,308.0 V294.4 Q791.0,290.4 795.0,290.4 H815.0 Q819.0,290.4 819.0,294.4 V308.0 Z" fill="#eb6834"><title>SANS SCORE — pct_epss_10 : 0,28</title></path>
+<path d="M791.0,308.0 V285.2 Q791.0,281.2 795.0,281.2 H815.0 Q819.0,281.2 819.0,285.2 V308.0 Z" fill="#eb6834"><title>SANS SCORE — pct_epss_10 : 0,85</title></path>
 <line x1="64" x2="856" y1="308.0" y2="308.0" stroke="#52514e" stroke-width="1"/>
 <rect x="596" y="16" width="12" height="12" rx="3" fill="#2a78d6"/>
 <text x="614" y="26" font-size="12" fill="#0b0b0b">pct_exploitees</text>

@@ -1,16 +1,16 @@
 ﻿cve_id;cvss;epss_j_7;epss_jour;hausse_7j;jour;titre
-CVE-2026-98432;9.8;0.008;0.848;0.841;2026-11-26;ipv4: free inet_opt and ireq_opt after an RCU grace period
-CVE-2024-23624;9.6;0.071;0.695;0.624;2026-11-26;D-Link DAP-1650 gena.cgi SUBSCRIBE Command Injection Vulnera
-CVE-2024-23625;9.6;0.073;0.695;0.622;2026-11-26;D-Link DAP-1650 SUBSCRIBE Callback Command Injection Vulnera
-CVE-2013-10050;8.7;0.133;0.752;0.619;2026-11-26;D-Link Devices tools_vct.xgi Authenticated RCE
-CVE-2026-114938;8.1;0.008;0.593;0.585;2026-11-26;
-CVE-2026-110264;10.0;0.013;0.54;0.527;2026-11-26;Integer Overflow or Wraparound in GitLab
-CVE-2023-4873;6.3;0.221;0.713;0.492;2026-11-26;Byzoro Smart S45F Multi-Service Secure Gateway Intelligent M
-CVE-2010-20121;9.3;0.051;0.54;0.489;2026-11-26;EasyFTP Server <= 1.7.0.11 CWD Command Stack Buffer Overflow
-CVE-2025-34117;9.3;0.208;0.694;0.486;2026-11-26;Netcore / Netis Routers RCE via UDP Port 53413 Backdoor
-CVE-2026-123007;9.2;0.064;0.456;0.392;2026-11-26;NGINX ngx_http_v2_module vulnerability
-CVE-2025-34102;9.3;0.095;0.485;0.39;2026-11-26;CryptoLog Unauthenticated RCE via SQL Injection and Command 
-CVE-2013-10048;9.3;0.166;0.513;0.347;2026-11-26;D-Link Devices command.php Unauthenticated RCE
-CVE-2013-10059;8.6;0.259;0.598;0.339;2026-11-26;D-Link Routers tools_vct.htm OS Command Injection
-CVE-2024-12847;9.8;0.304;0.638;0.335;2026-11-26;NETGEAR DGN setup.cgi OS Command Injection
-CVE-2025-34086;7.5;0.043;0.375;0.332;2026-11-26;Bolt CMS Authenticated Remote Code Execution via Profile Inj
+CVE-2026-43284;8.8;0.025;0.992;0.968;2026-12-02;xfrm: esp: avoid in-place decrypt on shared skb frags
+CVE-2023-2442;8.7;0.009;0.961;0.951;2026-12-02;
+CVE-2022-2024;9.8;0.042;0.978;0.936;2026-12-02;OS Command Injection in gogs/gogs
+CVE-2023-24941;9.8;0.019;0.947;0.927;2026-12-02;Windows Network File System Remote Code Execution Vulnerabil
+CVE-2023-28341;6.1;0.062;0.987;0.925;2026-12-02;
+CVE-2025-27636;5.6;0.047;0.971;0.923;2026-12-02;Apache Camel: Camel Message Header Injection via Improper Fi
+CVE-2023-0992;7.2;0.007;0.93;0.923;2026-12-02;Shield Security <= 17.0.17 - Unauthenticated Stored Cross-Si
+CVE-2023-2948;8.3;0.048;0.967;0.92;2026-12-02;Cross-site Scripting (XSS) - Generic in openemr/openemr
+CVE-2026-43500;7.8;0.026;0.941;0.915;2026-12-02;rxrpc: Also unshare DATA/RESPONSE packets when paged frags a
+CVE-2023-0050;8.7;0.01;0.924;0.914;2026-12-02;
+CVE-2023-35708;;0.053;0.967;0.913;2026-12-02;
+CVE-2023-35628;8.1;0.02;0.928;0.908;2026-12-02;Windows MSHTML Platform Remote Code Execution Vulnerability
+CVE-2023-36934;;0.044;0.952;0.908;2026-12-02;
+CVE-2025-53771;6.5;0.092;0.999;0.907;2026-12-02;Microsoft SharePoint Server Spoofing Vulnerability
+CVE-2023-28302;7.5;0.024;0.926;0.901;2026-12-02;Microsoft Message Queuing (MSMQ) Denial of Service Vulnerabi
